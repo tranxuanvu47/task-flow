@@ -1,0 +1,315 @@
+/* ============================================
+   TASK DIALOG — Jira-inspired Design
+   ============================================ */
+
+::ng-deep .mat-mdc-dialog-container {
+  --mdc-dialog-container-shape: 16px !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+/* --- Title Bar --- */
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  margin: 0 !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  color: #172b4d !important;
+  background: #fff;
+  min-height: 56px;
+
+  .title-icon {
+    color: #0052cc;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* --- Dialog Content --- */
+.task-dialog-content {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-height: 70vh !important;
+  overflow: hidden !important;
+
+  .mat-mdc-dialog-surface {
+    padding: 0 !important;
+  }
+}
+
+.task-detail-layout {
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* --- Main Panel --- */
+.main-panel {
+  flex: 1;
+  padding: 20px;
+  border-right: 1px solid #f0f0f0;
+  overflow-y: auto;
+
+  .section-group {
+    margin-bottom: 20px;
+  }
+
+  .field-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #6b778c;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+
+    mat-icon {
+      font-size: 14px;
+      width: 14px;
+      height: 14px;
+      color: #97a0af;
+    }
+  }
+
+  .title-input {
+    width: 100%;
+    border: 1.5px solid #f0f0f0;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #172b4d;
+    transition: border-color 0.2s;
+    background: #fff;
+    font-family: inherit;
+
+    &:focus {
+      outline: none;
+      border-color: #4c9aff;
+      box-shadow: 0 0 0 3px rgba(76, 154, 255, 0.15);
+    }
+
+    &::placeholder {
+      color: #b3bac5;
+      font-weight: 400;
+    }
+  }
+
+  .description-input {
+    width: 100%;
+    border: 1.5px solid #f0f0f0;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: #172b4d;
+    line-height: 1.55;
+    resize: vertical;
+    transition: border-color 0.2s;
+    background: #fff;
+    font-family: inherit;
+
+    &:focus {
+      outline: none;
+      border-color: #4c9aff;
+      box-shadow: 0 0 0 3px rgba(76, 154, 255, 0.15);
+    }
+
+    &::placeholder {
+      color: #b3bac5;
+    }
+  }
+}
+
+/* --- Sidebar Panel --- */
+.sidebar-panel {
+  width: 220px;
+  padding: 16px;
+  background: #f8f9fa;
+  border-left: 1px solid #f0f0f0;
+  overflow-y: auto;
+  flex-shrink: 0;
+
+  .meta-section {
+    margin-bottom: 18px;
+
+    &:last-child { margin-bottom: 0; }
+  }
+
+  .meta-label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #6b778c;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+
+    mat-icon {
+      font-size: 12px;
+      width: 12px;
+      height: 12px;
+      color: #97a0af;
+    }
+  }
+
+  .meta-select {
+    width: 100% !important;
+
+    .mat-mdc-form-field-subscript-wrapper { display: none; }
+  }
+
+  .reporter-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: #fff;
+    border-radius: 6px;
+    border: 1.5px solid #f0f0f0;
+
+    .reporter-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: #172b4d;
+    }
+  }
+
+  .task-id-display {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0052cc;
+    padding: 4px 10px;
+    background: #deebff;
+    border-radius: 4px;
+    display: inline-block;
+    letter-spacing: 0.5px;
+  }
+
+  .meta-date {
+    font-size: 12px;
+    color: #5e6c84;
+    padding: 2px 0;
+  }
+}
+
+/* --- Avatar --- */
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+
+  &.avatar-xs {
+    width: 20px;
+    height: 20px;
+    font-size: 8px;
+    border-radius: 50%;
+  }
+
+  &.avatar-sm {
+    width: 28px;
+    height: 28px;
+    font-size: 10px;
+    border-radius: 50%;
+  }
+}
+
+.user-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+/* --- Priority Select Options --- */
+.priority-opt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+
+  &.critical { color: #de350b; mat-icon { color: #de350b; } }
+  &.high { color: #ff5630; mat-icon { color: #ff5630; } }
+  &.medium { color: #42526e; mat-icon { color: #6b778c; } }
+  &.critical-low { color: #006644; mat-icon { color: #36b37e; } }
+}
+
+.unassigned-opt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #97a0af;
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    color: #97a0af;
+  }
+}
+
+/* --- Dialog Actions --- */
+.mat-mdc-dialog-actions {
+  padding: 14px 20px !important;
+  border-top: 1px solid #f0f0f0 !important;
+  background: #fff;
+  min-height: 60px;
+
+  .btn-delete {
+    color: #de350b !important;
+    border-radius: 6px !important;
+    font-weight: 500;
+
+    mat-icon {
+      font-size: 18px;
+      margin-right: 4px;
+      color: #de350b;
+    }
+  }
+
+  .actions-spacer { flex: 1; }
+
+  .btn-cancel {
+    border-radius: 6px !important;
+    color: #6b778c !important;
+    font-weight: 500;
+  }
+
+  .btn-save {
+    border-radius: 6px !important;
+    font-weight: 600;
+    height: 38px;
+    background: #0052cc !important;
+    box-shadow: 0 2px 6px rgba(0, 82, 204, 0.2) !important;
+    transition: all 0.2s;
+
+    mat-icon {
+      font-size: 18px;
+      margin-right: 4px;
+    }
+
+    &:hover {
+      background: #0047b3 !important;
+      box-shadow: 0 4px 12px rgba(0, 82, 204, 0.3) !important;
+    }
+  }
+}

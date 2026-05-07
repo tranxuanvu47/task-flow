@@ -1,0 +1,170 @@
+<div class="boards-page">
+  <!-- ====== HEADER ====== -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="header-icon">
+        <mat-icon>view_kanban</mat-icon>
+      </div>
+      <div>
+        <h1>Dự án của bạn</h1>
+        <p class="header-subtitle">{{ boards.length }} board đang hoạt động</p>
+      </div>
+    </div>
+    <button mat-flat-button color="primary" class="btn-create-board" (click)="openCreateDialog()">
+      <mat-icon>add</mat-icon>
+      Tạo Board mới
+    </button>
+  </div>
+
+  <!-- ====== LOADING ====== -->
+  <div *ngIf="loading" class="loading-state">
+    <mat-progress-spinner mode="indeterminate" diameter="48"></mat-progress-spinner>
+    <p>Đang tải danh sách board...</p>
+  </div>
+
+  <!-- ====== BOARD GRID ====== -->
+  <div class="board-grid" *ngIf="!loading">
+    <ng-container *ngFor="let board of boards; let i = index">
+      <div class="board-card-wrapper" [routerLink]="['/boards', board.id]">
+        <div class="board-card" [ngStyle]="{'background': getBoardColor(i).bg}">
+
+          <!-- Card header -->
+          <div class="card-header">
+            <div class="board-type-badge">
+              <mat-icon>view_kanban</mat-icon>
+              <span>Kanban Board</span>
+            </div>
+            <div class="card-actions-overlay" (click)="$event.stopPropagation()">
+              <button mat-icon-button class="card-action-btn" matTooltip="Sửa board"
+                      (click)="startEdit(board)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button class="card-action-btn card-action-delete"
+                      matTooltip="Xóa board" color="warn"
+                      (click)="deleteBoard(board)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <!-- Board title & description -->
+          <div class="card-body">
+            <h3 class="board-title">{{ board.title }}</h3>
+            <p class="board-description" *ngIf="board.description">
+              {{ board.description }}
+            </p>
+            <p class="board-description no-desc" *ngIf="!board.description">
+              Không có mô tả
+            </p>
+          </div>
+
+          <!-- Card footer -->
+          <div class="card-footer">
+            <div class="card-meta">
+              <mat-icon>schedule</mat-icon>
+              <span>{{ formatDate(board.createdAt) }}</span>
+            </div>
+            <div class="card-enter">
+              <mat-icon>arrow_forward</mat-icon>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edit overlay -->
+        <div class="edit-form-overlay" *ngIf="editingBoardId === board.id" (click)="$event.stopPropagation()">
+          <div class="edit-form">
+            <div class="edit-header">
+              <mat-icon>edit</mat-icon>
+              <span>Sửa Board</span>
+            </div>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Tên Board</mat-label>
+              <input matInput [(ngModel)]="editTitle" placeholder="Nhập tên board">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Mô tả</mat-label>
+              <textarea matInput [(ngModel)]="editDescription" rows="2"
+                        placeholder="Mô tả ngắn (tùy chọn)"></textarea>
+            </mat-form-field>
+            <div class="edit-actions">
+              <button mat-button class="btn-cancel-edit" (click)="cancelEdit()">Hủy</button>
+              <button mat-flat-button color="primary" (click)="editBoard(board)"
+                      [disabled]="!editTitle.trim()">
+                <mat-icon>save</mat-icon> Lưu
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- ====== EMPTY STATE ====== -->
+  <div *ngIf="!loading && boards.length === 0" class="empty-state">
+    <div class="empty-illustration">
+      <mat-icon>dashboard_customize</mat-icon>
+    </div>
+    <h2>Bắt đầu với dự án đầu tiên</h2>
+    <p>Tạo một Kanban board để quản lý công việc theo phong cách Jira</p>
+    <button mat-flat-button color="primary" (click)="openCreateDialog()" class="btn-create-first">
+      <mat-icon>add</mat-icon>
+      Tạo Board đầu tiên
+    </button>
+  </div>
+</div>
+
+<!-- ====== CREATE DIALOG ====== -->
+<div class="dialog-overlay" *ngIf="showCreateDialog" (click)="closeCreateDialog()">
+  <div class="dialog-create-board" (click)="$event.stopPropagation()">
+
+    <div class="dialog-header">
+      <div class="dialog-header-left">
+        <div class="dialog-icon">
+          <mat-icon>add_box</mat-icon>
+        </div>
+        <h2>Tạo Board Mới</h2>
+      </div>
+      <button mat-icon-button (click)="closeCreateDialog()" aria-label="Đóng">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div class="dialog-body">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Tên Board</mat-label>
+        <input matInput [(ngModel)]="boardTitle" cdkFocusInitial
+               placeholder="VD: Dự án thiết kế website">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Mô tả (tùy chọn)</mat-label>
+        <textarea matInput [(ngModel)]="boardDescription" rows="2"
+                  placeholder="Mô tả ngắn về dự án này"></textarea>
+      </mat-form-field>
+
+      <!-- Color picker -->
+      <div class="color-picker">
+        <label class="color-picker-label">Màu nền</label>
+        <div class="color-options">
+          <button class="color-option"
+                  *ngFor="let color of boardColors"
+                  [ngClass]="{'selected': selectedColorId === color.id}"
+                  [ngStyle]="{'background': color.bg}"
+                  (click)="selectColor(color.id)"
+                  [attr.aria-label]="'Chọn màu ' + color.id">
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dialog-footer">
+      <button mat-button class="btn-cancel" (click)="closeCreateDialog()">Hủy bỏ</button>
+      <button mat-flat-button color="primary" class="btn-create"
+              (click)="submitCreateBoard()"
+              [disabled]="!boardTitle.trim()">
+        <mat-icon>add_task</mat-icon>
+        Tạo Board
+      </button>
+    </div>
+  </div>
+</div>

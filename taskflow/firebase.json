@@ -1,0 +1,16 @@
+{
+  "hosting": {
+    "public": "dist/taskflow/browser/browser",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

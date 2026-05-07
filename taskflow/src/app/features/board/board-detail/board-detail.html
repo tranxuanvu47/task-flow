@@ -1,0 +1,647 @@
+<div class="board-page">
+  <!-- ====== TOOLBAR ====== -->
+  <div class="board-toolbar">
+    <button mat-icon-button routerLink="/boards" matTooltip="Quay lại danh sách Board" class="back-btn">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+
+    <div class="board-title-group">
+      <div class="board-icon">
+        <mat-icon>view_kanban</mat-icon>
+      </div>
+      <div class="board-title-text">
+        <h1>{{ board?.title || 'Dự án' }}</h1>
+        <span class="board-meta" *ngIf="board && board.description">{{ board.description }}</span>
+      </div>
+    </div>
+
+    <div class="toolbar-spacer"></div>
+
+    <div class="priority-legend">
+      <span class="legend-item critical">
+        <mat-icon>warning</mat-icon> Critical
+      </span>
+      <span class="legend-item high">
+        <mat-icon>arrow_upward</mat-icon> High
+      </span>
+      <span class="legend-item medium">
+        <mat-icon>horizontal_rule</mat-icon> Medium
+      </span>
+      <span class="legend-item low">
+        <mat-icon>arrow_downward</mat-icon> Low
+      </span>
+    </div>
+
+    <button
+      mat-flat-button
+      color="primary"
+      class="btn-add-task"
+      [matMenuTriggerFor]="addTaskMenu"
+      *ngIf="!loading">
+      <mat-icon>add</mat-icon>
+      Thêm Task
+    </button>
+
+    <mat-menu #addTaskMenu="matMenu" class="add-task-menu">
+      <div class="menu-header">
+        <span>Chọn cột thêm task</span>
+      </div>
+      <button mat-menu-item *ngFor="let col of columns" (click)="openAddTask(col.id)" [disabled]="isOverWipLimit(col.id)">
+        <span class="col-dot" [ngClass]="'dot-' + col.tone"></span>
+        {{ col.title }}
+        <span class="col-count-badge">{{ tasksByColumn[col.id]?.length || 0 }}</span>
+        <span class="wip-warning" *ngIf="isOverWipLimit(col.id)">
+          <mat-icon>error</mat-icon>
+        </span>
+      </button>
+    </mat-menu>
+  </div>
+
+  <!-- ====== LOADING ====== -->
+  <div *ngIf="loading" class="loading-state">
+    <mat-progress-spinner mode="indeterminate" diameter="48" color="primary"></mat-progress-spinner>
+    <p>Đang tải dữ liệu board...</p>
+  </div>
+
+  <!-- ====== BOARD COLUMNS ====== -->
+  <div class="board-container" cdkDropListGroup *ngIf="!loading">
+
+    <!-- TO DO COLUMN -->
+    <div class="column-container column-todo">
+      <div class="column-inner">
+        <div class="column-header">
+          <div class="column-title-wrapper">
+            <div class="column-icon todo-icon">
+              <mat-icon>radio_button_unchecked</mat-icon>
+            </div>
+            <span class="column-title">To Do</span>
+            <span class="column-count" [class.empty]="!tasksByColumn['todo']?.length">
+              {{ tasksByColumn['todo']?.length || 0 }}
+            </span>
+          </div>
+          <div class="column-actions">
+            <button mat-icon-button matTooltip="Thêm task" (click)="openAddTask('todo')" class="small-btn">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="todo"
+          cdkDropList
+          [cdkDropListData]="tasksByColumn['todo']"
+          class="task-list"
+          [cdkDropListConnectedTo]="['inprogress', 'review', 'done']"
+          (cdkDropListDropped)="drop($event)">
+
+          <ng-container *ngFor="let task of tasksByColumn['todo']; trackBy: trackByTaskId">
+            <div class="task-card" cdkDrag [cdkDragData]="task">
+
+              <div *cdkDragPreview class="task-card-drag-preview">
+                <div class="preview-title">{{ task.title }}</div>
+                <span class="preview-priority" [ngClass]="'priority-' + task.priority.toLowerCase()">{{ task.priority }}</span>
+              </div>
+              <div *cdkDragPlaceholder class="drag-placeholder"></div>
+
+              <div class="task-card-content" (click)="editTask(task)">
+                <div class="priority-stripe" [ngClass]="'stripe-' + task.priority.toLowerCase()"></div>
+                <div class="task-header-row">
+                  <div class="task-type-icon">
+                    <mat-icon>task_alt</mat-icon>
+                  </div>
+                  <span class="task-id" *ngIf="task.id">#{{ task.id.slice(-6).toUpperCase() }}</span>
+                  <div class="header-spacer"></div>
+                  <button mat-icon-button class="task-more-btn" [matMenuTriggerFor]="taskMenuTodo"
+                          (click)="$event.stopPropagation()" matTooltip="Thao tác">
+                    <mat-icon>more_horiz</mat-icon>
+                  </button>
+                  <mat-menu #taskMenuTodo="matMenu">
+                    <button mat-menu-item (click)="quickMove(task, 'inprogress')">
+                      <mat-icon>play_arrow</mat-icon> Chuyển sang In Progress
+                    </button>
+                    <button mat-menu-item (click)="quickMove(task, 'review')">
+                      <mat-icon>rate_review</mat-icon> Chuyển sang Review
+                    </button>
+                    <button mat-menu-item (click)="quickMove(task, 'done')">
+                      <mat-icon>check_circle</mat-icon> Chuyển sang Done
+                    </button>
+                    <mat-divider></mat-divider>
+                    <button mat-menu-item (click)="editTask(task)">
+                      <mat-icon>edit</mat-icon> Sửa task
+                    </button>
+                    <button mat-menu-item class="delete-item" (click)="deleteTask(task)">
+                      <mat-icon>delete</mat-icon> Xóa task
+                    </button>
+                  </mat-menu>
+                </div>
+                <div class="task-title">{{ task.title }}</div>
+                <div class="task-desc-preview" *ngIf="task.description">
+                  <mat-icon>notes</mat-icon>
+                  <span>{{ task.description.length > 80 ? (task.description | slice:0:80) + '…' : task.description }}</span>
+                </div>
+                <div class="task-footer-row">
+                  <div class="task-priority-badge" [ngClass]="'priority-' + task.priority.toLowerCase()">
+                    <mat-icon>{{ getPriorityIcon(task.priority) }}</mat-icon>
+                    <span>{{ getPriorityLabel(task.priority) }}</span>
+                  </div>
+                  <div class="footer-right">
+                    <div class="avatar-stack" *ngIf="task.reporterId">
+                      <div class="avatar avatar-small"
+                           [style.background]="getAvatarColor(task.reporterId)"
+                           [matTooltip]="'Người tạo: ' + (getUser(task.reporterId)?.displayName || '?')">
+                        {{ getInitials(getUser(task.reporterId)?.displayName || '') }}
+                      </div>
+                    </div>
+                    <div class="avatar-stack" *ngIf="task.assigneeId">
+                      <div class="avatar avatar-assignee"
+                           [style.background]="getAvatarColor(task.assigneeId)"
+                           [matTooltip]="'Người thực hiện: ' + (getUser(task.assigneeId)?.displayName || '?')">
+                        {{ getInitials(getUser(task.assigneeId)?.displayName || '') }}
+                      </div>
+                    </div>
+                    <div class="avatar-stack" *ngIf="!task.assigneeId">
+                      <div class="avatar avatar-unassigned" matTooltip="Chưa giao">
+                        <mat-icon>person_add</mat-icon>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+
+          <div class="empty-column" *ngIf="!tasksByColumn['todo']?.length">
+            <mat-icon>inbox</mat-icon>
+            <p>Chưa có task nào</p>
+            <button mat-stroked-button (click)="openAddTask('todo')">
+              <mat-icon>add</mat-icon> Thêm task đầu tiên
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IN PROGRESS COLUMN -->
+    <div class="column-container column-inprogress">
+      <div class="column-inner">
+        <div class="column-header">
+          <div class="column-title-wrapper">
+            <div class="column-icon inprogress-icon">
+              <mat-icon>sync</mat-icon>
+            </div>
+            <span class="column-title">In Progress</span>
+            <span class="column-count"
+                  [class.over-limit]="isOverWipLimit('inprogress')"
+                  [class.empty]="!tasksByColumn['inprogress']?.length">
+              {{ tasksByColumn['inprogress']?.length || 0 }}
+              <span *ngIf="getWipLimit('inprogress')" class="wip-limit">/{{ getWipLimit('inprogress') }}</span>
+            </span>
+          </div>
+          <div class="column-actions">
+            <button mat-icon-button matTooltip="Thêm task" (click)="openAddTask('inprogress')" class="small-btn">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="inprogress"
+          cdkDropList
+          [cdkDropListData]="tasksByColumn['inprogress']"
+          class="task-list"
+          [cdkDropListConnectedTo]="['todo', 'review', 'done']"
+          [class.wip-over-limit]="isOverWipLimit('inprogress')"
+          (cdkDropListDropped)="drop($event)">
+
+          <ng-container *ngFor="let task of tasksByColumn['inprogress']; trackBy: trackByTaskId">
+            <div class="task-card" cdkDrag [cdkDragData]="task">
+              <div *cdkDragPreview class="task-card-drag-preview">
+                <div class="preview-title">{{ task.title }}</div>
+                <span class="preview-priority" [ngClass]="'priority-' + task.priority.toLowerCase()">{{ task.priority }}</span>
+              </div>
+              <div *cdkDragPlaceholder class="drag-placeholder"></div>
+              <div class="task-card-content" (click)="editTask(task)">
+                <div class="priority-stripe" [ngClass]="'stripe-' + task.priority.toLowerCase()"></div>
+                <div class="task-header-row">
+                  <div class="task-type-icon inprogress">
+                    <mat-icon>pending</mat-icon>
+                  </div>
+                  <span class="task-id" *ngIf="task.id">#{{ task.id.slice(-6).toUpperCase() }}</span>
+                  <div class="header-spacer"></div>
+                  <button mat-icon-button class="task-more-btn" [matMenuTriggerFor]="taskMenuInp"
+                          (click)="$event.stopPropagation()" matTooltip="Thao tác">
+                    <mat-icon>more_horiz</mat-icon>
+                  </button>
+                  <mat-menu #taskMenuInp="matMenu">
+                    <button mat-menu-item (click)="quickMove(task, 'todo')">
+                      <mat-icon>undo</mat-icon> Trả về To Do
+                    </button>
+                    <button mat-menu-item (click)="quickMove(task, 'review')">
+                      <mat-icon>rate_review</mat-icon> Chuyển sang Review
+                    </button>
+                    <button mat-menu-item (click)="quickMove(task, 'done')">
+                      <mat-icon>check_circle</mat-icon> Chuyển sang Done
+                    </button>
+                    <mat-divider></mat-divider>
+                    <button mat-menu-item (click)="editTask(task)">
+                      <mat-icon>edit</mat-icon> Sửa task
+                    </button>
+                    <button mat-menu-item class="delete-item" (click)="deleteTask(task)">
+                      <mat-icon>delete</mat-icon> Xóa task
+                    </button>
+                  </mat-menu>
+                </div>
+                <div class="task-title">{{ task.title }}</div>
+                <div class="task-desc-preview" *ngIf="task.description">
+                  <mat-icon>notes</mat-icon>
+                  <span>{{ task.description.length > 80 ? (task.description | slice:0:80) + '…' : task.description }}</span>
+                </div>
+                <div class="task-footer-row">
+                  <div class="task-priority-badge" [ngClass]="'priority-' + task.priority.toLowerCase()">
+                    <mat-icon>{{ getPriorityIcon(task.priority) }}</mat-icon>
+                    <span>{{ getPriorityLabel(task.priority) }}</span>
+                  </div>
+                  <div class="footer-right">
+                    <div class="avatar-stack" *ngIf="task.reporterId">
+                      <div class="avatar avatar-small"
+                           [style.background]="getAvatarColor(task.reporterId)"
+                           [matTooltip]="'Người tạo: ' + (getUser(task.reporterId)?.displayName || '?')">
+                        {{ getInitials(getUser(task.reporterId)?.displayName || '') }}
+                      </div>
+                    </div>
+                    <div class="avatar-stack" *ngIf="task.assigneeId">
+                      <div class="avatar avatar-assignee"
+                           [style.background]="getAvatarColor(task.assigneeId)"
+                           [matTooltip]="'Người thực hiện: ' + (getUser(task.assigneeId)?.displayName || '?')">
+                        {{ getInitials(getUser(task.assigneeId)?.displayName || '') }}
+                      </div>
+                    </div>
+                    <div class="avatar-stack" *ngIf="!task.assigneeId">
+                      <div class="avatar avatar-unassigned" matTooltip="Chưa giao">
+                        <mat-icon>person_add</mat-icon>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+
+          <div class="empty-column" *ngIf="!tasksByColumn['inprogress']?.length">
+            <mat-icon>timelapse</mat-icon>
+            <p>Đang trống</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVIEW COLUMN -->
+    <div class="column-container column-review">
+      <div class="column-inner">
+        <div class="column-header">
+          <div class="column-title-wrapper">
+            <div class="column-icon review-icon">
+              <mat-icon>rate_review</mat-icon>
+            </div>
+            <span class="column-title">Review</span>
+            <span class="column-count"
+                  [class.over-limit]="isOverWipLimit('review')"
+                  [class.empty]="!tasksByColumn['review']?.length">
+              {{ tasksByColumn['review']?.length || 0 }}
+              <span *ngIf="getWipLimit('review')" class="wip-limit">/{{ getWipLimit('review') }}</span>
+            </span>
+          </div>
+          <div class="column-actions">
+            <button mat-icon-button matTooltip="Thêm task" (click)="openAddTask('review')" class="small-btn">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="review"
+          cdkDropList
+          [cdkDropListData]="tasksByColumn['review']"
+          class="task-list"
+          [cdkDropListConnectedTo]="['todo', 'inprogress', 'done']"
+          [class.wip-over-limit]="isOverWipLimit('review')"
+          (cdkDropListDropped)="drop($event)">
+
+          <ng-container *ngFor="let task of tasksByColumn['review']; trackBy: trackByTaskId">
+            <div class="task-card" cdkDrag [cdkDragData]="task">
+              <div *cdkDragPreview class="task-card-drag-preview">
+                <div class="preview-title">{{ task.title }}</div>
+                <span class="preview-priority" [ngClass]="'priority-' + task.priority.toLowerCase()">{{ task.priority }}</span>
+              </div>
+              <div *cdkDragPlaceholder class="drag-placeholder"></div>
+              <div class="task-card-content" (click)="editTask(task)">
+                <div class="priority-stripe" [ngClass]="'stripe-' + task.priority.toLowerCase()"></div>
+                <div class="task-header-row">
+                  <div class="task-type-icon review">
+                    <mat-icon>rate_review</mat-icon>
+                  </div>
+                  <span class="task-id" *ngIf="task.id">#{{ task.id.slice(-6).toUpperCase() }}</span>
+                  <div class="header-spacer"></div>
+                  <button mat-icon-button class="task-more-btn" [matMenuTriggerFor]="taskMenuRev"
+                          (click)="$event.stopPropagation()" matTooltip="Thao tác">
+                    <mat-icon>more_horiz</mat-icon>
+                  </button>
+                  <mat-menu #taskMenuRev="matMenu">
+                    <button mat-menu-item (click)="quickMove(task, 'todo')">
+                      <mat-icon>undo</mat-icon> Trả về To Do
+                    </button>
+                    <button mat-menu-item (click)="quickMove(task, 'inprogress')">
+                      <mat-icon>play_arrow</mat-icon> Trả về In Progress
+                    </button>
+                    <button mat-menu-item (click)="quickMove(task, 'done')">
+                      <mat-icon>check_circle</mat-icon> Chuyển sang Done
+                    </button>
+                    <mat-divider></mat-divider>
+                    <button mat-menu-item (click)="editTask(task)">
+                      <mat-icon>edit</mat-icon> Sửa task
+                    </button>
+                    <button mat-menu-item class="delete-item" (click)="deleteTask(task)">
+                      <mat-icon>delete</mat-icon> Xóa task
+                    </button>
+                  </mat-menu>
+                </div>
+                <div class="task-title">{{ task.title }}</div>
+                <div class="task-desc-preview" *ngIf="task.description">
+                  <mat-icon>notes</mat-icon>
+                  <span>{{ task.description.length > 80 ? (task.description | slice:0:80) + '…' : task.description }}</span>
+                </div>
+                <div class="task-footer-row">
+                  <div class="task-priority-badge" [ngClass]="'priority-' + task.priority.toLowerCase()">
+                    <mat-icon>{{ getPriorityIcon(task.priority) }}</mat-icon>
+                    <span>{{ getPriorityLabel(task.priority) }}</span>
+                  </div>
+                  <div class="footer-right">
+                    <div class="avatar-stack" *ngIf="task.reporterId">
+                      <div class="avatar avatar-small"
+                           [style.background]="getAvatarColor(task.reporterId)"
+                           [matTooltip]="'Người tạo: ' + (getUser(task.reporterId)?.displayName || '?')">
+                        {{ getInitials(getUser(task.reporterId)?.displayName || '') }}
+                      </div>
+                    </div>
+                    <div class="avatar-stack" *ngIf="task.assigneeId">
+                      <div class="avatar avatar-assignee"
+                           [style.background]="getAvatarColor(task.assigneeId)"
+                           [matTooltip]="'Người thực hiện: ' + (getUser(task.assigneeId)?.displayName || '?')">
+                        {{ getInitials(getUser(task.assigneeId)?.displayName || '') }}
+                      </div>
+                    </div>
+                    <div class="avatar-stack" *ngIf="!task.assigneeId">
+                      <div class="avatar avatar-unassigned" matTooltip="Chưa giao">
+                        <mat-icon>person_add</mat-icon>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+
+          <div class="empty-column" *ngIf="!tasksByColumn['review']?.length">
+            <mat-icon>rate_review</mat-icon>
+            <p>Chưa có task nào cần review</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DONE COLUMN -->
+    <div class="column-container column-done">
+      <div class="column-inner">
+        <div class="column-header">
+          <div class="column-title-wrapper">
+            <div class="column-icon done-icon">
+              <mat-icon>check_circle</mat-icon>
+            </div>
+            <span class="column-title">Done</span>
+            <span class="column-count" [class.empty]="!tasksByColumn['done']?.length">
+              {{ tasksByColumn['done']?.length || 0 }}
+            </span>
+          </div>
+          <div class="column-actions">
+            <button mat-icon-button matTooltip="Thêm task" (click)="openAddTask('done')" class="small-btn">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="done"
+          cdkDropList
+          [cdkDropListData]="tasksByColumn['done']"
+          class="task-list"
+          [cdkDropListConnectedTo]="['todo', 'inprogress', 'review']"
+          (cdkDropListDropped)="drop($event)">
+
+          <ng-container *ngFor="let task of tasksByColumn['done']; trackBy: trackByTaskId">
+            <div class="task-card task-card-done" cdkDrag [cdkDragData]="task">
+              <div *cdkDragPreview class="task-card-drag-preview">
+                <div class="preview-title">{{ task.title }}</div>
+                <span class="preview-priority" [ngClass]="'priority-' + task.priority.toLowerCase()">{{ task.priority }}</span>
+              </div>
+              <div *cdkDragPlaceholder class="drag-placeholder"></div>
+              <div class="task-card-content" (click)="editTask(task)">
+                <div class="priority-stripe" [ngClass]="'stripe-' + task.priority.toLowerCase()"></div>
+                <div class="task-header-row">
+                  <div class="task-type-icon done">
+                    <mat-icon>task_alt</mat-icon>
+                  </div>
+                  <span class="task-id" *ngIf="task.id">#{{ task.id.slice(-6).toUpperCase() }}</span>
+                  <div class="header-spacer"></div>
+                  <button mat-icon-button class="task-more-btn" [matMenuTriggerFor]="taskMenuDone"
+                          (click)="$event.stopPropagation()" matTooltip="Thao tác">
+                    <mat-icon>more_horiz</mat-icon>
+                  </button>
+                  <mat-menu #taskMenuDone="matMenu">
+                    <button mat-menu-item (click)="quickMove(task, 'todo')">
+                      <mat-icon>undo</mat-icon> Trả về To Do
+                    </button>
+                    <button mat-menu-item (click)="quickMove(task, 'inprogress')">
+                      <mat-icon>play_arrow</mat-icon> Trả về In Progress
+                    </button>
+                    <button mat-menu-item (click)="quickMove(task, 'review')">
+                      <mat-icon>rate_review</mat-icon> Trả về Review
+                    </button>
+                    <mat-divider></mat-divider>
+                    <button mat-menu-item (click)="editTask(task)">
+                      <mat-icon>edit</mat-icon> Sửa task
+                    </button>
+                    <button mat-menu-item class="delete-item" (click)="deleteTask(task)">
+                      <mat-icon>delete</mat-icon> Xóa task
+                    </button>
+                  </mat-menu>
+                </div>
+                <div class="task-title task-title-done">{{ task.title }}</div>
+                <div class="task-desc-preview" *ngIf="task.description">
+                  <mat-icon>notes</mat-icon>
+                  <span>{{ task.description.length > 80 ? (task.description | slice:0:80) + '…' : task.description }}</span>
+                </div>
+                <div class="task-footer-row">
+                  <div class="task-priority-badge" [ngClass]="'priority-' + task.priority.toLowerCase()">
+                    <mat-icon>{{ getPriorityIcon(task.priority) }}</mat-icon>
+                    <span>{{ getPriorityLabel(task.priority) }}</span>
+                  </div>
+                  <div class="footer-right">
+                    <div class="avatar-stack" *ngIf="task.reporterId">
+                      <div class="avatar avatar-small"
+                           [style.background]="getAvatarColor(task.reporterId)"
+                           [matTooltip]="'Người tạo: ' + (getUser(task.reporterId)?.displayName || '?')">
+                        {{ getInitials(getUser(task.reporterId)?.displayName || '') }}
+                      </div>
+                    </div>
+                    <div class="avatar-stack" *ngIf="task.assigneeId">
+                      <div class="avatar avatar-assignee"
+                           [style.background]="getAvatarColor(task.assigneeId)"
+                           [matTooltip]="'Người thực hiện: ' + (getUser(task.assigneeId)?.displayName || '?')">
+                        {{ getInitials(getUser(task.assigneeId)?.displayName || '') }}
+                      </div>
+                    </div>
+                    <div class="avatar-stack" *ngIf="!task.assigneeId">
+                      <div class="avatar avatar-unassigned" matTooltip="Chưa giao">
+                        <mat-icon>person_add</mat-icon>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+
+          <div class="empty-column done-empty" *ngIf="!tasksByColumn['done']?.length">
+            <mat-icon>celebration</mat-icon>
+            <p>Chưa có task nào hoàn thành</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============ TASK DIALOG ============ -->
+<div class="dialog-overlay" *ngIf="showTaskDialog" (click)="closeTaskDialog()">
+  <div class="dialog-task" (click)="$event.stopPropagation()">
+
+    <div class="dialog-header">
+      <div class="dialog-header-left">
+        <div class="dialog-task-icon" [ngClass]="'dialog-icon-' + taskDialogColumnId">
+          <mat-icon *ngIf="taskDialogColumnId === 'todo'">radio_button_unchecked</mat-icon>
+          <mat-icon *ngIf="taskDialogColumnId === 'inprogress'">sync</mat-icon>
+          <mat-icon *ngIf="taskDialogColumnId === 'review'">rate_review</mat-icon>
+          <mat-icon *ngIf="taskDialogColumnId === 'done'">check_circle</mat-icon>
+        </div>
+        <h2>{{ editingTask ? 'Sửa Task' : 'Tạo Task Mới' }}</h2>
+      </div>
+      <button mat-icon-button (click)="closeTaskDialog()" aria-label="Đóng">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="current-column-badge" *ngIf="editingTask">
+        <span class="col-dot" [ngClass]="'dot-' + editingTask.columnId"></span>
+        Đang ở cột:
+        <ng-container *ngFor="let col of columns">
+          <span *ngIf="col.id === editingTask.columnId" class="col-name">{{ col.title }}</span>
+        </ng-container>
+      </div>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Tiêu đề task</mat-label>
+        <input matInput [(ngModel)]="taskTitle" placeholder="VD: Thiết kế giao diện trang chủ">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Mô tả chi tiết</mat-label>
+        <textarea matInput [(ngModel)]="taskDescription" rows="4"
+                  placeholder="Mô tả chi tiết công việc cần thực hiện..."></textarea>
+      </mat-form-field>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="flex-1">
+          <mat-label>Độ ưu tiên</mat-label>
+          <mat-select [(ngModel)]="taskPriority">
+            <mat-select-trigger>
+              <span class="option-priority" [ngClass]="taskPriority.toLowerCase()" *ngIf="taskPriority">
+                <mat-icon>{{ getPriorityIcon(taskPriority) }}</mat-icon>
+                {{ getPriorityLabel(taskPriority) }}
+              </span>
+            </mat-select-trigger>
+            <mat-option value="Low">
+              <span class="option-priority low">
+                <mat-icon>arrow_downward</mat-icon>
+                {{ 'Low' }}
+              </span>
+            </mat-option>
+            <mat-option value="Medium">
+              <span class="option-priority medium">
+                <mat-icon>horizontal_rule</mat-icon>
+                {{ 'Medium' }}
+              </span>
+            </mat-option>
+            <mat-option value="High">
+              <span class="option-priority high">
+                <mat-icon>arrow_upward</mat-icon>
+                {{ 'High' }}
+              </span>
+            </mat-option>
+            <mat-option value="Critical">
+              <span class="option-priority critical">
+                <mat-icon>warning</mat-icon>
+                {{ 'Critical' }}
+              </span>
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="flex-1">
+          <mat-label>Người thực hiện</mat-label>
+          <mat-select [(ngModel)]="taskAssigneeId">
+            <mat-option value="">
+              <span class="option-unassigned">
+                <mat-icon>person_add</mat-icon> Chưa giao
+              </span>
+            </mat-option>
+            <mat-option *ngFor="let user of users" [value]="user.uid">
+              <div class="user-option">
+                <div class="avatar avatar-tiny" [style.background]="getAvatarColor(user.uid)">
+                  {{ getInitials(user.displayName) }}
+                </div>
+                {{ user.displayName }}
+                <span class="user-role">{{ user.role }}</span>
+              </div>
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="reporter-info" *ngIf="editingTask && editingTask.reporterId">
+        <mat-icon>person_pin</mat-icon>
+        <span>Người tạo:</span>
+        <ng-container *ngIf="getUser(editingTask.reporterId)">
+          <div class="avatar avatar-tiny" [style.background]="getAvatarColor(editingTask.reporterId)">
+            {{ getInitials(getUser(editingTask.reporterId)!.displayName) }}
+          </div>
+          <span class="reporter-name">{{ getUser(editingTask.reporterId)!.displayName }}</span>
+        </ng-container>
+      </div>
+    </div>
+
+    <div class="dialog-footer">
+      <button mat-button type="button" class="btn-cancel" (click)="closeTaskDialog()" [disabled]="savingTask">
+        Hủy bỏ
+      </button>
+      <button mat-flat-button color="primary" type="button" class="btn-save"
+              (click)="saveTask()"
+              [disabled]="!taskTitle.trim() || savingTask">
+        <mat-icon *ngIf="savingTask" class="spin">sync</mat-icon>
+        <mat-icon *ngIf="!savingTask">{{ editingTask ? 'save' : 'add_task' }}</mat-icon>
+        {{ savingTask ? 'Đang lưu…' : (editingTask ? 'Lưu thay đổi' : 'Tạo Task') }}
+      </button>
+    </div>
+  </div>
+</div>

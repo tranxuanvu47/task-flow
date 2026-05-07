@@ -1,0 +1,130 @@
+<h2 mat-dialog-title class="dialog-title">
+  <mat-icon class="title-icon">task_alt</mat-icon>
+  Chi tiết Task
+</h2>
+
+<mat-dialog-content class="task-dialog-content">
+  <div class="task-detail-layout">
+
+    <!-- ====== LEFT PANEL: Main Info ====== -->
+    <div class="main-panel">
+      <div class="section-group">
+        <label class="field-label">Tiêu đề</label>
+        <input class="title-input" [(ngModel)]="task.title"
+               placeholder="Nhập tiêu đề task..." />
+      </div>
+
+      <div class="section-group">
+        <label class="field-label">
+          <mat-icon>notes</mat-icon> Mô tả
+        </label>
+        <textarea class="description-input"
+                  [(ngModel)]="task.description"
+                  rows="6"
+                  placeholder="Mô tả chi tiết công việc cần thực hiện, yêu cầu, ghi chú..."></textarea>
+      </div>
+    </div>
+
+    <!-- ====== RIGHT PANEL: Metadata ====== -->
+    <div class="sidebar-panel">
+
+      <!-- Priority -->
+      <div class="meta-section">
+        <label class="meta-label">Độ ưu tiên</label>
+        <mat-form-field appearance="outline" class="meta-select">
+          <mat-select [(ngModel)]="task.priority">
+            <mat-option value="Low">
+              <span class="priority-opt critical-low">
+                <mat-icon>arrow_downward</mat-icon> Low
+              </span>
+            </mat-option>
+            <mat-option value="Medium">
+              <span class="priority-opt medium">
+                <mat-icon>remove</mat-icon> Medium
+              </span>
+            </mat-option>
+            <mat-option value="High">
+              <span class="priority-opt high">
+                <mat-icon>arrow_upward</mat-icon> High
+              </span>
+            </mat-option>
+            <mat-option value="Critical">
+              <span class="priority-opt critical">
+                <mat-icon>warning</mat-icon> Critical
+              </span>
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <!-- Assignee -->
+      <div class="meta-section">
+        <label class="meta-label">Người thực hiện</label>
+        <mat-form-field appearance="outline" class="meta-select">
+          <mat-select [(ngModel)]="task.assigneeId">
+            <mat-option value="">
+              <span class="unassigned-opt">
+                <mat-icon>person_add</mat-icon> Chưa giao
+              </span>
+            </mat-option>
+            <mat-option *ngFor="let user of users$ | async" [value]="user.uid">
+              <div class="user-opt">
+                <div class="avatar avatar-xs"
+                     [style.background]="getAvatarColor(user.uid)">
+                  {{ getInitials(user.displayName) }}
+                </div>
+                <span>{{ user.displayName }}</span>
+              </div>
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <!-- Reporter -->
+      <div class="meta-section">
+        <label class="meta-label">Người tạo</label>
+        <div class="reporter-display">
+          <div class="avatar avatar-sm" *ngIf="task.reporterId"
+               [style.background]="getAvatarColor(task.reporterId)">
+            {{ getInitials(getUserName(task.reporterId)) }}
+          </div>
+          <div class="reporter-name">{{ reporterName || '...' }}</div>
+        </div>
+      </div>
+
+      <!-- Task ID -->
+      <div class="meta-section" *ngIf="task.id">
+        <label class="meta-label">Task ID</label>
+        <div class="task-id-display">#{{ task.id.slice(-8).toUpperCase() }}</div>
+      </div>
+
+      <!-- Created At -->
+      <div class="meta-section" *ngIf="task.createdAt">
+        <label class="meta-label">
+          <mat-icon>schedule</mat-icon> Ngày tạo
+        </label>
+        <div class="meta-date">{{ formatDate(task.createdAt) }}</div>
+      </div>
+
+      <!-- Updated At -->
+      <div class="meta-section" *ngIf="task.updatedAt">
+        <label class="meta-label">
+          <mat-icon>update</mat-icon> Cập nhật lần cuối
+        </label>
+        <div class="meta-date">{{ formatDate(task.updatedAt) }}</div>
+      </div>
+
+    </div>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button mat-button class="btn-delete" (click)="delete()">
+    <mat-icon>delete_outline</mat-icon> Xóa Task
+  </button>
+  <div class="actions-spacer"></div>
+  <button mat-button mat-dialog-close class="btn-cancel">Hủy bỏ</button>
+  <button mat-flat-button color="primary" class="btn-save" (click)="save()">
+    <mat-icon>save</mat-icon> Lưu thay đổi
+  </button>
+</mat-dialog-actions>

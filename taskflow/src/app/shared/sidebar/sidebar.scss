@@ -1,0 +1,40 @@
+.sidebar-nav {
+  padding: 16px 12px;
+}
+
+.mat-mdc-list-item {
+  border-radius: 8px !important;
+  margin-bottom: 8px !important;
+  color: #42526e !important;
+  transition: all 0.2s ease !important;
+  
+  &:hover {
+    background: rgba(9, 30, 66, 0.04) !important;
+    transform: translateX(4px);
+  }
+
+  mat-icon {
+    color: #6b778c;
+    margin-right: 16px !important;
+    transition: color 0.2s ease;
+  }
+}
+
+.active-link {
+  background: rgba(0, 82, 204, 0.08) !important;
+  color: #0052cc !important;
+  font-weight: 600 !important;
+
+  mat-icon {
+    color: #0052cc !important;
+  }
+}
+
+.sidebar-header {
+  padding: 24px 16px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #6b778c;
+  letter-spacing: 0.5px;
+}

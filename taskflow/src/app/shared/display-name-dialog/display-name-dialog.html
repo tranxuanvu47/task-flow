@@ -1,0 +1,11 @@
+<h2 mat-dialog-title>Đổi tên hiển thị</h2>
+<mat-dialog-content>
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Tên hiển thị</mat-label>
+    <input matInput [(ngModel)]="name" cdkFocusInitial (keyup.enter)="save()" />
+  </mat-form-field>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="cancel()">Hủy</button>
+  <button mat-flat-button color="primary" type="button" (click)="save()" [disabled]="!name.trim()">Lưu</button>
+</mat-dialog-actions>

@@ -1,0 +1,57 @@
+<mat-toolbar class="navbar">
+  <div class="navbar-left">
+    <span class="logo" routerLink="/boards">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <rect x="3" y="3" width="7" height="9" rx="1.5" fill="currentColor" opacity="0.9"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.5" fill="currentColor" opacity="0.6"/>
+        <rect x="12" y="3" width="9" height="5" rx="1.5" fill="currentColor" opacity="0.7"/>
+        <rect x="12" y="10" width="9" height="11" rx="1.5" fill="currentColor"/>
+      </svg>
+      TaskFlow
+    </span>
+  </div>
+
+  <span class="spacer"></span>
+
+  <div class="user-section" *ngIf="user">
+    <!-- User avatar + name -->
+    <div class="user-pill">
+      <div class="user-avatar" [style.background]="getAvatarColor(user.uid)">
+        {{ getInitials(user.displayName) }}
+      </div>
+      <span class="user-name">{{ user.displayName }}</span>
+      <span class="user-role-badge">{{ user.role }}</span>
+
+      <!-- User menu -->
+      <button class="user-menu-btn" [matMenuTriggerFor]="userMenu" aria-label="Menu">
+        <mat-icon>expand_more</mat-icon>
+      </button>
+    </div>
+
+    <mat-menu #userMenu="matMenu" class="user-dropdown-menu">
+      <div class="menu-user-header">
+        <div class="avatar avatar-lg" [style.background]="getAvatarColor(user.uid)">
+          {{ getInitials(user.displayName) }}
+        </div>
+        <div class="header-info">
+          <div class="header-name">{{ user.displayName }}</div>
+          <div class="header-email">{{ user.email }}</div>
+        </div>
+      </div>
+      <mat-divider></mat-divider>
+      <button mat-menu-item type="button" (click)="openDisplayNameDialog()" class="menu-item">
+        <mat-icon>edit</mat-icon>
+        <span>Đổi tên hiển thị</span>
+      </button>
+      <button mat-menu-item routerLink="/admin" *ngIf="user.role === 'admin'" class="menu-item">
+        <mat-icon>admin_panel_settings</mat-icon>
+        <span>Quản lý người dùng</span>
+      </button>
+      <mat-divider></mat-divider>
+      <button mat-menu-item type="button" (click)="logout()" class="menu-item menu-item-danger">
+        <mat-icon>logout</mat-icon>
+        <span>Đăng xuất</span>
+      </button>
+    </mat-menu>
+  </div>
+</mat-toolbar>

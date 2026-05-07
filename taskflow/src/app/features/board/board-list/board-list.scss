@@ -1,0 +1,618 @@
+/* ============================================
+   BOARD LIST — Jira-inspired Design
+   ============================================ */
+
+.boards-page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0;
+  min-height: calc(100vh - 60px - 48px);
+  box-sizing: border-box;
+  animation: pageEnter 0.3s ease-out;
+}
+
+/* --- Page Header --- */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 28px 24px;
+  background: #fff;
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  margin-bottom: 24px;
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .header-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #0052cc, #0747a6);
+    border-radius: 12px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 82, 204, 0.3);
+
+    mat-icon {
+      color: #fff;
+      font-size: 24px;
+    }
+  }
+
+  h1 {
+    font-size: 24px;
+    font-weight: 800;
+    color: #172b4d;
+    margin: 0 0 4px;
+    letter-spacing: -0.5px;
+  }
+
+  .header-subtitle {
+    font-size: 13px;
+    color: #6b778c;
+    margin: 0;
+  }
+
+  .btn-create-board {
+    border-radius: 8px !important;
+    height: 44px;
+    padding: 0 24px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(0, 82, 204, 0.25) !important;
+    transition: all 0.2s ease;
+    font-size: 14px;
+
+    mat-icon {
+      font-size: 20px;
+      margin-right: 6px;
+    }
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 82, 204, 0.35) !important;
+    }
+  }
+}
+
+/* --- Loading State --- */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 64px;
+  gap: 16px;
+
+  p {
+    color: #6b778c;
+    font-size: 15px;
+    margin: 0;
+  }
+}
+
+/* ============================================
+   BOARD GRID
+   ============================================ */
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  padding: 0 4px;
+}
+
+.board-card-wrapper {
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.25s cubic-bezier(0.2, 1, 0.2, 1), box-shadow 0.25s ease;
+  box-shadow: 0 2px 8px rgba(9, 30, 66, 0.08);
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 32px rgba(9, 30, 66, 0.15);
+
+    .card-actions-overlay { opacity: 1; }
+    .card-enter { opacity: 1; transform: translateX(0); }
+  }
+}
+
+.board-card {
+  border-radius: 12px;
+  padding: 20px;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+
+  /* Decorative pattern */
+  &::before {
+    content: '';
+    position: absolute;
+    top: -20px;
+    right: -20px;
+    width: 120px;
+    height: 120px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 50%;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -40px;
+    right: 40px;
+    width: 80px;
+    height: 80px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 50%;
+  }
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: auto;
+  position: relative;
+  z-index: 1;
+
+  .board-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+
+    mat-icon {
+      font-size: 12px;
+      width: 12px;
+      height: 12px;
+    }
+  }
+
+  .card-actions-overlay {
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+
+    .card-action-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      color: #fff !important;
+
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        color: #fff;
+      }
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.35);
+      }
+
+      &.card-action-delete:hover {
+        background: rgba(239, 68, 68, 0.3);
+        mat-icon { color: #fff !important; }
+      }
+    }
+  }
+}
+
+.card-body {
+  padding: 12px 0;
+  position: relative;
+  z-index: 1;
+
+  .board-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 6px;
+    line-height: 1.3;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  }
+
+  .board-description {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.8);
+    margin: 0;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+
+    &.no-desc {
+      font-style: italic;
+      opacity: 0.6;
+    }
+  }
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 12px;
+  position: relative;
+  z-index: 1;
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+
+    mat-icon {
+      font-size: 14px;
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .card-enter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: all 0.2s ease;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+      color: #fff;
+    }
+  }
+}
+
+/* --- Edit Form Overlay --- */
+.edit-form-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.2s ease;
+
+  .edit-form {
+    width: 100%;
+  }
+
+  .edit-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #172b4d;
+
+    mat-icon { color: #0052cc; }
+  }
+
+  .full-width {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+
+    .btn-cancel-edit {
+      border-radius: 6px !important;
+      color: #6b778c !important;
+    }
+
+    button[color="primary"] {
+      background: #0052cc !important;
+      border-radius: 6px !important;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(0, 82, 204, 0.2) !important;
+
+      mat-icon { font-size: 16px; margin-right: 4px; }
+    }
+  }
+}
+
+/* ============================================
+   EMPTY STATE
+   ============================================ */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  text-align: center;
+  animation: fadeSlideIn 0.4s ease-out;
+
+  .empty-illustration {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #deebff, #ebecf0);
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 24px rgba(0, 82, 204, 0.12);
+
+    mat-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+      color: #0052cc;
+    }
+  }
+
+  h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #172b4d;
+    margin: 0 0 8px;
+  }
+
+  p {
+    font-size: 15px;
+    color: #6b778c;
+    margin: 0 0 24px;
+    max-width: 400px;
+    line-height: 1.5;
+  }
+
+  .btn-create-first {
+    border-radius: 8px !important;
+    height: 44px;
+    padding: 0 28px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(0, 82, 204, 0.25) !important;
+    font-size: 14px;
+
+    mat-icon { font-size: 20px; margin-right: 6px; }
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 82, 204, 0.35) !important;
+    }
+  }
+}
+
+/* ============================================
+   CREATE DIALOG
+   ============================================ */
+.dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(9, 30, 66, 0.54);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+  backdrop-filter: blur(2px);
+
+  .dialog-create-board {
+    background: #fff;
+    border-radius: 16px;
+    width: 520px;
+    max-width: 95vw;
+    box-shadow: 0 24px 64px rgba(9, 30, 66, 0.25);
+    animation: slideUp 0.3s cubic-bezier(0.2, 1, 0.2, 1);
+    overflow: hidden;
+  }
+
+  .dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #f0f0f0;
+
+    .dialog-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dialog-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #0052cc, #0747a6);
+      border-radius: 10px;
+
+      mat-icon {
+        color: #fff;
+        font-size: 20px;
+      }
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #172b4d;
+    }
+
+    button {
+      color: #6b778c;
+      &:hover { color: #172b4d; }
+    }
+  }
+
+  .dialog-body {
+    padding: 20px;
+
+    .full-width {
+      width: 100%;
+      margin-bottom: 14px;
+    }
+  }
+
+  .dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 20px;
+    border-top: 1px solid #f0f0f0;
+
+    .btn-cancel {
+      border-radius: 6px !important;
+      color: #6b778c !important;
+      font-weight: 500;
+    }
+
+    .btn-create {
+      border-radius: 6px !important;
+      font-weight: 600;
+      height: 40px;
+      box-shadow: 0 2px 6px rgba(0, 82, 204, 0.2) !important;
+      transition: all 0.2s;
+
+      mat-icon { font-size: 18px; margin-right: 4px; }
+
+      &:hover {
+        box-shadow: 0 4px 12px rgba(0, 82, 204, 0.3) !important;
+      }
+    }
+  }
+}
+
+/* --- Color Picker --- */
+.color-picker {
+  margin-top: 8px;
+
+  .color-picker-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #42526e;
+    margin-bottom: 10px;
+  }
+
+  .color-options {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .color-option {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+
+    &:hover {
+      transform: scale(1.15);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    &.selected {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px #0052cc, 0 4px 12px rgba(0, 0, 0, 0.2);
+      transform: scale(1.1);
+    }
+  }
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .board-grid {
+    grid-template-columns: 1fr;
+  }
+}
