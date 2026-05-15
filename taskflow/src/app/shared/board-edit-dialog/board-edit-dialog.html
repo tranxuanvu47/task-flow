@@ -1,0 +1,38 @@
+<div class="edit-dialog-wrapper">
+  <div class="dialog-header">
+    <div class="header-left">
+      <div class="header-icon">
+        <mat-icon>edit</mat-icon>
+      </div>
+      <div>
+        <h2>Sửa Board</h2>
+        <span class="board-name">{{ board.title }}</span>
+      </div>
+    </div>
+    <button mat-icon-button (click)="cancel()" aria-label="Đóng">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="dialog-body">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Tên Board</mat-label>
+      <input matInput [(ngModel)]="title" placeholder="Nhập tên board" cdkFocusInitial>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Mô tả (tùy chọn)</mat-label>
+      <textarea matInput [(ngModel)]="description" rows="3"
+                placeholder="Mô tả ngắn về dự án này"></textarea>
+    </mat-form-field>
+  </div>
+
+  <div class="dialog-footer">
+    <button mat-button class="btn-cancel" (click)="cancel()" [disabled]="saving">Hủy bỏ</button>
+    <button mat-flat-button color="primary" class="btn-save" (click)="save()" [disabled]="saving || !title.trim()">
+      <mat-icon *ngIf="saving" class="spin">sync</mat-icon>
+      <mat-icon *ngIf="!saving">save</mat-icon>
+      {{ saving ? 'Đang lưu…' : 'Lưu thay đổi' }}
+    </button>
+  </div>
+</div>

@@ -2,12 +2,16 @@
   padding: 16px 12px;
 }
 
+.sidebar-list {
+  background: transparent;
+}
+
 .mat-mdc-list-item {
   border-radius: 8px !important;
   margin-bottom: 8px !important;
   color: #42526e !important;
   transition: all 0.2s ease !important;
-  
+
   &:hover {
     background: rgba(9, 30, 66, 0.04) !important;
     transform: translateX(4px);
@@ -37,4 +41,47 @@
   text-transform: uppercase;
   color: #6b778c;
   letter-spacing: 0.5px;
+}
+
+/* ============================================
+   DARK MODE — Sidebar
+   ============================================ */
+:host-context(body.dark-theme) {
+  .sidebar-nav {
+    background: transparent;
+  }
+
+  .mat-mdc-list-item {
+    color: #8b949e !important;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.05) !important;
+      color: #e6edf3 !important;
+      transform: translateX(4px);
+
+      mat-icon { color: #e6edf3 !important; }
+    }
+  }
+
+  .active-link {
+    background: rgba(88, 166, 255, 0.12) !important;
+    color: #58a6ff !important;
+
+    mat-icon { color: #58a6ff !important; }
+  }
+
+  .sidebar-header {
+    color: #6e7681;
+  }
+
+  ::ng-deep .mat-mdc-nav-list .mat-mdc-list-item {
+    color: #8b949e !important;
+    &:hover { background: rgba(255,255,255,0.05) !important; color: #e6edf3 !important; }
+  }
+
+  ::ng-deep .sidebar-list a.active-link {
+    background: rgba(88, 166, 255, 0.12) !important;
+    color: #58a6ff !important;
+    mat-icon { color: #58a6ff !important; }
+  }
 }

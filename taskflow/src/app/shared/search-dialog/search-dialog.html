@@ -1,0 +1,108 @@
+<div class="search-dialog-container">
+  <div class="search-header">
+    <div class="search-input-wrapper">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        #searchInput
+        class="search-input"
+        [(ngModel)]="searchQuery"
+        (input)="onSearchInput()"
+        (keydown.enter)="onSearch()"
+        placeholder="Tìm kiếm task..."
+        autofocus
+      />
+      <div class="search-spinner" *ngIf="isSearching">
+        <mat-progress-spinner mode="indeterminate" diameter="20"></mat-progress-spinner>
+      </div>
+      <button
+        mat-icon-button
+        class="clear-btn"
+        *ngIf="searchQuery"
+        (click)="searchQuery = ''; searchResults = []"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <div class="search-hint">
+      <span class="hint-key">↵</span> để chọn
+      <span class="hint-sep">|</span>
+      <span class="hint-key">↑↓</span> di chuyển
+      <span class="hint-sep">|</span>
+      <span class="hint-key">esc</span> đóng
+    </div>
+  </div>
+
+  <div class="search-body">
+    <!-- Recent searches (when no query) -->
+    <div class="recent-section" *ngIf="!searchQuery && recentSearches.length > 0">
+      <div class="section-header">
+        <span class="section-title">Tìm kiếm gần đây</span>
+        <button mat-button class="clear-recent-btn" (click)="clearRecentSearches()">
+          Xóa tất cả
+        </button>
+      </div>
+      <div class="recent-list">
+        <button
+          class="recent-item"
+          *ngFor="let item of recentSearches; trackBy: trackByIndex"
+          (click)="selectRecentSearch(item)"
+        >
+          <mat-icon>history</mat-icon>
+          <span>{{ item }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty state for no query -->
+    <div class="empty-state" *ngIf="!searchQuery && recentSearches.length === 0">
+      <mat-icon>manage_search</mat-icon>
+      <p>Nhập từ khóa để tìm kiếm task</p>
+    </div>
+
+    <!-- Search results -->
+    <div class="results-section" *ngIf="searchQuery && searchResults.length > 0">
+      <div class="section-header">
+        <span class="section-title">{{ searchResults.length }} kết quả</span>
+      </div>
+      <div class="results-list">
+        <button
+          class="search-result-item"
+          *ngFor="let result of searchResults; let i = index; trackBy: trackByIndex"
+          [class.selected]="i === selectedIndex"
+          (click)="navigateToTask(result)"
+          (mouseenter)="selectedIndex = i"
+        >
+          <div class="result-icon" [ngClass]="getResultTypeClass(result)">
+            <mat-icon>{{ getResultIcon(result) }}</mat-icon>
+          </div>
+          <div class="result-content">
+            <div class="result-title">
+              <span [innerHTML]="highlightMatch(result.task.title)"></span>
+              <span class="result-board" *ngIf="result.board">
+                trong <strong>{{ result.board.title }}</strong>
+              </span>
+            </div>
+            <div class="result-meta">
+              <span class="result-priority" [style.color]="getPriorityColor(result.task.priority)">
+                {{ result.task.priority }}
+              </span>
+              <span class="result-desc" *ngIf="getDescriptionPreview(result)">
+                {{ getDescriptionPreview(result) }}
+              </span>
+            </div>
+          </div>
+          <div class="result-actions">
+            <mat-icon>arrow_forward</mat-icon>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- No results -->
+    <div class="no-results" *ngIf="searchQuery && !isSearching && searchResults.length === 0">
+      <mat-icon>search_off</mat-icon>
+      <p>Không tìm thấy kết quả cho "{{ searchQuery }}"</p>
+      <span class="no-results-hint">Thử từ khóa khác hoặc kiểm tra lại chính tả</span>
+    </div>
+  </div>
+</div>

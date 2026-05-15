@@ -2,6 +2,31 @@
    TASKFLOW — Global Jira-inspired Design System
    ============================================ */
 
+/* --- App Layout --- */
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.sidenav-container {
+  flex: 1;
+  min-height: 0;
+
+  .app-sidebar {
+    width: 220px;
+    border-right: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  .main-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
 /* --- Reset & Base --- */
 *, *::before, *::after {
   box-sizing: border-box;

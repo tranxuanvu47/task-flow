@@ -40,7 +40,11 @@ export class AuthService {
       displayName,
       role: 'member',
       isActive: true,
-      createdAt: new Date()
+      createdAt: new Date(),
+      notifyOnAssignment: true,
+      notifyOnReview: true,
+      notifyOnDueDate: true,
+      notifyOnMention: true,
     };
     await setDoc(doc(this.firestore, 'users', credential.user.uid), userProfile);
     return credential;
@@ -59,7 +63,11 @@ export class AuthService {
       displayName: credential.user.displayName || 'Google User',
       role: 'member',
       isActive: true,
-      createdAt: new Date()
+      createdAt: new Date(),
+      notifyOnAssignment: true,
+      notifyOnReview: true,
+      notifyOnDueDate: true,
+      notifyOnMention: true,
     };
     // Ensure user profile exists in Firestore
     const userDoc = doc(this.firestore, 'users', credential.user.uid);
@@ -102,6 +110,10 @@ export class AuthService {
               role: 'member',
               isActive: true,
               createdAt: new Date(),
+              notifyOnAssignment: true,
+              notifyOnReview: true,
+              notifyOnDueDate: true,
+              notifyOnMention: true,
             };
             setDoc(userDoc, fallbackProfile).catch((err) => console.log('Auto-repair err:', err));
             subscriber.next(fallbackProfile);

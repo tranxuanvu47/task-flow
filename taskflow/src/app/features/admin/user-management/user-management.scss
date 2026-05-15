@@ -510,9 +510,29 @@
   .action-btn {
     width: 32px;
     height: 32px;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    padding: 0 !important;
     border-radius: 6px !important;
+    background: #f0f2f5 !important;
     color: #6b778c !important;
     transition: all 0.15s;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    ::ng-deep .mat-mdc-button-persistent-ripple {
+      border-radius: 6px !important;
+    }
+
+    ::ng-deep .mdc-button__ripple {
+      border-radius: 6px !important;
+    }
+
+    ::ng-deep .mat-mdc-focus-indicator {
+      border-radius: 6px !important;
+    }
 
     mat-icon {
       font-size: 18px;
@@ -525,13 +545,18 @@
       color: #0052cc !important;
     }
 
+    &.action-edit:hover:not(:disabled) {
+      background: rgba(0, 82, 204, 0.10) !important;
+      color: #0052cc !important;
+    }
+
     &.action-deactivate:hover:not(:disabled) {
-      background: rgba(222, 53, 11, 0.08) !important;
+      background: rgba(222, 53, 11, 0.10) !important;
       color: #de350b !important;
     }
 
     &.action-activate:hover:not(:disabled) {
-      background: rgba(0, 135, 90, 0.08) !important;
+      background: rgba(0, 135, 90, 0.10) !important;
       color: #00875a !important;
     }
 
@@ -639,7 +664,19 @@
       color: #172b4d;
     }
 
-    button { color: #6b778c; &:hover { color: #172b4d; } }
+    button {
+      color: #6b778c;
+      width: 32px !important;
+      height: 32px !important;
+      min-width: 32px !important;
+      min-height: 32px !important;
+      padding: 0 !important;
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+
+      &:hover { color: #172b4d; }
+    }
   }
 
   .dialog-body {

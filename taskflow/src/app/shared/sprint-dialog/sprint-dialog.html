@@ -1,0 +1,56 @@
+<div class="sprint-dialog">
+  <div class="dialog-header">
+    <h2>
+      <mat-icon>sprint</mat-icon>
+      {{ isEditing ? 'Sửa Sprint' : 'Tạo Sprint Mới' }}
+    </h2>
+    <button mat-icon-button (click)="cancel()" aria-label="Đóng">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="dialog-body">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Tên Sprint</mat-label>
+      <input matInput [(ngModel)]="sprint.name" placeholder="VD: Sprint 1" required />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Mục tiêu Sprint</mat-label>
+      <textarea matInput [(ngModel)]="sprint.goal" 
+                placeholder="Mô tả mục tiêu của sprint này..." 
+                rows="3"></textarea>
+    </mat-form-field>
+
+    <div class="date-row">
+      <mat-form-field appearance="outline" class="flex-1">
+        <mat-label>Ngày bắt đầu</mat-label>
+        <input matInput [matDatepicker]="startPicker" 
+               [(ngModel)]="sprint.startDate" 
+               [min]="minDate"
+               placeholder="Chọn ngày">
+        <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+        <mat-datepicker #startPicker></mat-datepicker>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="flex-1">
+        <mat-label>Ngày kết thúc</mat-label>
+        <input matInput [matDatepicker]="endPicker" 
+               [(ngModel)]="sprint.endDate" 
+               [min]="sprint.startDate || minDate"
+               placeholder="Chọn ngày">
+        <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+        <mat-datepicker #endPicker></mat-datepicker>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="dialog-footer">
+    <button mat-button (click)="cancel()">Hủy</button>
+    <button mat-flat-button color="primary" 
+            (click)="save()" 
+            [disabled]="!sprint.name?.trim()">
+      {{ isEditing ? 'Lưu' : 'Tạo Sprint' }}
+    </button>
+  </div>
+</div>

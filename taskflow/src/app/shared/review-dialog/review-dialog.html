@@ -1,0 +1,110 @@
+<div class="review-dialog-wrapper">
+  <div class="dialog-header">
+    <div class="header-left">
+      <div class="review-icon">
+        <mat-icon>rate_review</mat-icon>
+      </div>
+      <div class="header-text">
+        <h2>Gửi Review</h2>
+        <span class="task-label">{{ task.title }}</span>
+      </div>
+    </div>
+    <button mat-icon-button (click)="cancel()" aria-label="Đóng">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="dialog-body">
+    <div class="review-note-section">
+      <label class="section-label">
+        <mat-icon>check_circle</mat-icon>
+        Mô tả các mục đã làm
+      </label>
+      <div class="description-section">
+        <div class="description-toolbar">
+          <button type="button" class="toolbar-btn" (click)="formatDoc('bold')" title="Đậm">
+            <mat-icon>format_bold</mat-icon>
+          </button>
+          <button type="button" class="toolbar-btn" (click)="formatDoc('italic')" title="Nghiêng">
+            <mat-icon>format_italic</mat-icon>
+          </button>
+          <button type="button" class="toolbar-btn" (click)="formatDoc('underline')" title="Gạch chân">
+            <mat-icon>format_underlined</mat-icon>
+          </button>
+          <div class="toolbar-divider"></div>
+          <button type="button" class="toolbar-btn" (click)="formatDoc('insertUnorderedList')" title="Danh sách">
+            <mat-icon>format_list_bulleted</mat-icon>
+          </button>
+          <button type="button" class="toolbar-btn" (click)="formatDoc('insertOrderedList')" title="Danh sách số">
+            <mat-icon>format_list_numbered</mat-icon>
+          </button>
+          <div class="toolbar-divider"></div>
+          <button type="button" class="toolbar-btn" (click)="insertLink()" title="Chèn link">
+            <mat-icon>link</mat-icon>
+          </button>
+          <button type="button" class="toolbar-btn" (click)="insertImage()" title="Chèn ảnh">
+            <mat-icon>image</mat-icon>
+          </button>
+          <button type="button" class="toolbar-btn" (click)="insertVideo()" title="Chèn video">
+            <mat-icon>videocam</mat-icon>
+          </button>
+          <div class="toolbar-divider"></div>
+          <select class="font-size-select" (change)="changeFontSize($event)" title="Cỡ chữ">
+            <option value="3">Nhỏ</option>
+            <option value="4" selected>Normal</option>
+            <option value="5">Lớn</option>
+            <option value="6">Rất lớn</option>
+          </select>
+          <div class="toolbar-divider"></div>
+          <button type="button" class="toolbar-btn" (click)="formatDoc('removeFormat')" title="Xóa định dạng">
+            <mat-icon>format_clear</mat-icon>
+          </button>
+        </div>
+        <div
+          #editorRef
+          class="description-editor"
+          contenteditable="true"
+          [innerHTML]="reviewNote"
+          (input)="onEditorInput($event)"
+          (blur)="onEditorBlur($event)"
+          (paste)="onPaste($event)"
+          data-placeholder="Mô tả các mục đã làm, kèm ảnh chụp, video demo, đường dẫn..."
+        ></div>
+      </div>
+    </div>
+
+    <div class="reviewer-section">
+      <label class="section-label">
+        <mat-icon>person_search</mat-icon>
+        Người review
+      </label>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-select [(ngModel)]="reviewerId" placeholder="Chọn người review">
+          <mat-option *ngFor="let user of users" [value]="user.uid">
+            <div class="user-option">
+              <div class="avatar avatar-tiny" [style.background]="getAvatarColor(user.uid)">
+                {{ getInitials(user.displayName) }}
+              </div>
+              <span class="user-name">{{ user.displayName }}</span>
+              <span class="user-role">{{ user.role }}</span>
+            </div>
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <p class="helper-text" *ngIf="!users.length">
+        Không có người dùng nào khác để assign review.
+      </p>
+    </div>
+  </div>
+
+  <div class="dialog-footer">
+    <button mat-button type="button" class="btn-cancel" (click)="cancel()" [disabled]="saving">
+      Hủy bỏ
+    </button>
+    <button mat-flat-button color="primary" type="button" class="btn-submit" (click)="submitReview()" [disabled]="saving">
+      <mat-icon *ngIf="saving" class="spin">sync</mat-icon>
+      <mat-icon *ngIf="!saving">send</mat-icon>
+      {{ saving ? 'Đang gửi…' : 'Gửi Review' }}
+    </button>
+  </div>
+</div>

@@ -1,0 +1,334 @@
+<div class="task-detail-page" *ngIf="!loading && task">
+  <!-- Header -->
+  <div class="page-header">
+    <button mat-icon-button (click)="goBack()" class="back-btn" matTooltip="Quay lại board">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="breadcrumb">
+      <span class="breadcrumb-link" routerLink="/boards">Boards</span>
+      <mat-icon>chevron_right</mat-icon>
+      <span class="breadcrumb-link" (click)="goBack()">{{ board?.title || 'Board' }}</span>
+      <mat-icon>chevron_right</mat-icon>
+      <span class="breadcrumb-current">{{ task.title }}</span>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Task Header -->
+      <div class="task-header">
+        <div class="task-type-badge" [ngClass]="'issue-' + (task.issueType || 'task')">
+          <mat-icon>{{ getIssueTypeIcon(task.issueType) }}</mat-icon>
+          <span>{{ (task.issueType || 'task') | titlecase }}</span>
+        </div>
+        <span class="task-id" *ngIf="task.id">#{{ task.id.slice(-6).toUpperCase() }}</span>
+        <div class="header-actions" *ngIf="!isEditing">
+          <button mat-stroked-button (click)="startEditing()">
+            <mat-icon>edit</mat-icon>
+            Sửa
+          </button>
+        </div>
+      </div>
+
+      <!-- Task Title -->
+      <div class="task-title-section">
+        <h1 *ngIf="!isEditing" class="task-title">{{ task.title }}</h1>
+        <mat-form-field appearance="outline" class="full-width" *ngIf="isEditing">
+          <mat-label>Tiêu đề</mat-label>
+          <input matInput [(ngModel)]="editTitle" />
+        </mat-form-field>
+      </div>
+
+      <!-- Tabs -->
+      <mat-tab-group [(selectedIndex)]="activeTabIndex" class="task-tabs">
+        <!-- Details Tab -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>info</mat-icon>
+            <span>Chi tiết</span>
+          </ng-template>
+          <div class="tab-content">
+            <div class="description-section">
+              <h3>Mô tả</h3>
+              <div *ngIf="!isEditing" class="description-view" [innerHTML]="sanitizeHtml(task.description || 'Chưa có mô tả')"></div>
+              <div class="description-edit" *ngIf="isEditing">
+                <div class="editor-toolbar">
+                  <button type="button" class="toolbar-btn" (click)="formatDoc('bold')" title="Đậm">
+                    <mat-icon>format_bold</mat-icon>
+                  </button>
+                  <button type="button" class="toolbar-btn" (click)="formatDoc('italic')" title="Nghiêng">
+                    <mat-icon>format_italic</mat-icon>
+                  </button>
+                  <button type="button" class="toolbar-btn" (click)="formatDoc('underline')" title="Gạch chân">
+                    <mat-icon>format_underlined</mat-icon>
+                  </button>
+                  <div class="toolbar-divider"></div>
+                  <button type="button" class="toolbar-btn" (click)="formatDoc('insertUnorderedList')" title="Danh sách">
+                    <mat-icon>format_list_bulleted</mat-icon>
+                  </button>
+                  <button type="button" class="toolbar-btn" (click)="formatDoc('insertOrderedList')" title="Danh sách số">
+                    <mat-icon>format_list_numbered</mat-icon>
+                  </button>
+                </div>
+                <div
+                  class="description-editor"
+                  contenteditable="true"
+                  [innerHTML]="editDescription"
+                  (input)="onEditorInput($event)"
+                  data-placeholder="Mô tả chi tiết..."
+                ></div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Comments Tab -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>comment</mat-icon>
+            <span>Bình luận ({{ comments.length }})</span>
+          </ng-template>
+          <div class="tab-content">
+            <!-- Add Comment -->
+            <div class="add-comment-section">
+              <div class="comment-avatar" [style.background]="getAvatarColor(currentUserId)">
+                {{ getInitials(getCurrentUserName()) }}
+              </div>
+              <div class="comment-input-wrapper">
+                <textarea
+                  [(ngModel)]="commentInput"
+                  placeholder="Viết bình luận..."
+                  rows="3"
+                ></textarea>
+                <button mat-flat-button color="primary" 
+                        (click)="submitComment()" 
+                        [disabled]="!commentInput.trim()">
+                  Gửi
+                </button>
+              </div>
+            </div>
+
+            <!-- Comments List -->
+            <div class="comments-list">
+              <div class="comment-item" *ngFor="let comment of comments">
+                <div class="comment-avatar" [style.background]="getAvatarColor(comment.authorId)">
+                  {{ getInitials(getAuthorName(comment.authorId)) }}
+                </div>
+                <div class="comment-body">
+                  <div class="comment-header">
+                    <strong>{{ getAuthorName(comment.authorId) }}</strong>
+                    <span class="comment-time">{{ getRelativeTime(comment.createdAt) }}</span>
+                    <div class="comment-actions" *ngIf="comment.authorId === currentUserId">
+                      <button mat-icon-button (click)="startEditComment(comment)" matTooltip="Sửa">
+                        <mat-icon>edit</mat-icon>
+                      </button>
+                      <button mat-icon-button (click)="deleteComment(comment.id!)" matTooltip="Xóa">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="comment-content" *ngIf="editingCommentId !== comment.id" [innerHTML]="comment.content"></div>
+                  <div class="comment-edit-form" *ngIf="editingCommentId === comment.id">
+                    <textarea [(ngModel)]="commentInput" rows="3"></textarea>
+                    <div class="edit-actions">
+                      <button mat-button (click)="cancelEditComment()">Hủy</button>
+                      <button mat-flat-button color="primary" (click)="saveEditComment()">Lưu</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="no-comments" *ngIf="comments.length === 0">
+                <mat-icon>chat_bubble_outline</mat-icon>
+                <p>Chưa có bình luận nào</p>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Activity Tab -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>history</mat-icon>
+            <span>Hoạt động</span>
+          </ng-template>
+          <div class="tab-content">
+            <div class="activity-timeline">
+              <div class="activity-item" *ngFor="let activity of activities">
+                <div class="activity-icon" [style.background]="getActivityIconColor(activity.action)">
+                  <mat-icon>{{ getActivityIcon(activity.action) }}</mat-icon>
+                </div>
+                <div class="activity-content">
+                  <div class="activity-header">
+                    <strong>{{ activity.userName }}</strong>
+                    <span class="activity-time">{{ getRelativeTime(activity.createdAt) }}</span>
+                  </div>
+                  <div class="activity-description">
+                    <span *ngIf="activity.action === 'created'">đã tạo task</span>
+                    <span *ngIf="activity.action === 'updated'">đã cập nhật {{ activity.field }}</span>
+                    <span *ngIf="activity.action === 'moved'">đã chuyển từ "{{ activity.oldValue }}" sang "{{ activity.newValue }}"</span>
+                    <span *ngIf="activity.action === 'commented'">đã bình luận</span>
+                    <span *ngIf="activity.action === 'assigned'">đã giao cho {{ getUserName(activity.newValue || '') }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="no-activity" *ngIf="activities.length === 0">
+                <mat-icon>history</mat-icon>
+                <p>Chưa có hoạt động nào</p>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <!-- Status -->
+      <div class="sidebar-section">
+        <h4>Trạng thái</h4>
+        <div class="status-badge" [ngClass]="'status-' + task.columnId">
+          <span class="status-dot"></span>
+          {{ task.columnId === 'todo' ? 'To Do' : 
+             task.columnId === 'inprogress' ? 'In Progress' : 
+             task.columnId === 'review' ? 'Review' : 'Done' }}
+        </div>
+      </div>
+
+      <!-- Priority -->
+      <div class="sidebar-section">
+        <h4>Độ ưu tiên</h4>
+        <div class="priority-badge" [ngClass]="'priority-' + task.priority.toLowerCase()" *ngIf="!isEditing">
+          <mat-icon>{{ getPriorityIcon(task.priority) }}</mat-icon>
+          <span>{{ task.priority }}</span>
+        </div>
+        <mat-form-field appearance="outline" class="full-width" *ngIf="isEditing">
+          <mat-label>Độ ưu tiên</mat-label>
+          <mat-select [(ngModel)]="editPriority">
+            <mat-option value="Low">Low</mat-option>
+            <mat-option value="Medium">Medium</mat-option>
+            <mat-option value="High">High</mat-option>
+            <mat-option value="Critical">Critical</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <!-- Assignee -->
+      <div class="sidebar-section">
+        <h4>Người thực hiện</h4>
+        <div class="assignee-display" *ngIf="!isEditing && task.assigneeId">
+          <div class="avatar" [style.background]="getAvatarColor(task.assigneeId)">
+            {{ getInitials(getUserName(task.assigneeId)) }}
+          </div>
+          <span>{{ getUserName(task.assigneeId) }}</span>
+        </div>
+        <div class="no-assignee" *ngIf="!isEditing && !task.assigneeId">
+          <mat-icon>person_add</mat-icon>
+          <span>Chưa giao</span>
+        </div>
+        <mat-form-field appearance="outline" class="full-width" *ngIf="isEditing">
+          <mat-label>Người thực hiện</mat-label>
+          <mat-select [(ngModel)]="editAssigneeId">
+            <mat-option value="">Chưa giao</mat-option>
+            <mat-option *ngFor="let user of users" [value]="user.uid">
+              {{ user.displayName }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+        <!-- Labels -->
+      <div class="sidebar-section">
+        <h4>Nhãn</h4>
+        <div class="labels-display" *ngIf="!isEditing">
+          <span class="label-chip"
+                *ngFor="let labelId of task.labelIds"
+                [style.background]="getLabelColor(labelId)"
+                [style.color]="getLabelContrastColor(getLabelColor(labelId))">
+            {{ getLabelName(labelId) }}
+          </span>
+          <span class="no-labels" *ngIf="!task.labelIds?.length">Không có nhãn</span>
+        </div>
+        <div class="labels-edit" *ngIf="isEditing">
+          <div class="label-options">
+            <div class="label-option"
+                 *ngFor="let label of labels"
+                 [class.selected]="isLabelSelected(label.id!)"
+                 (click)="toggleLabel(label.id!)">
+              <span class="label-dot" [style.background]="label.color"></span>
+              <span>{{ label.name }}</span>
+              <mat-icon *ngIf="isLabelSelected(label.id!)">check</mat-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dates -->
+      <div class="sidebar-section">
+        <h4>Ngày</h4>
+        <div class="date-item" *ngIf="!isEditing">
+          <mat-icon>event</mat-icon>
+          <span class="date-label">Ngày tạo:</span>
+          <span class="date-value">{{ formatDate(task.createdAt) }}</span>
+        </div>
+        <div class="date-item" *ngIf="!isEditing">
+          <mat-icon>update</mat-icon>
+          <span class="date-label">Cập nhật:</span>
+          <span class="date-value">{{ formatDate(task.updatedAt) }}</span>
+        </div>
+        <div class="date-item" *ngIf="!isEditing && task.dueDate">
+          <mat-icon>schedule</mat-icon>
+          <span class="date-label">Hết hạn:</span>
+          <span class="date-value" [class.overdue]="isOverdue()">{{ formatShortDate(task.dueDate) }}</span>
+        </div>
+      </div>
+
+      <!-- Time Tracking -->
+      <div class="sidebar-section" *ngIf="task.storyPoints || task.timeEstimate || task.timeSpent">
+        <h4>Ước lượng</h4>
+        <div class="time-item" *ngIf="task.storyPoints">
+          <mat-icon>star</mat-icon>
+          <span class="time-label">Story Points:</span>
+          <span class="time-value">{{ task.storyPoints }}</span>
+        </div>
+        <div class="time-item" *ngIf="task.timeEstimate">
+          <mat-icon>timer</mat-icon>
+          <span class="time-label">Ước lượng:</span>
+          <span class="time-value">{{ task.timeEstimate }} phút</span>
+        </div>
+        <div class="time-item" *ngIf="task.timeSpent">
+          <mat-icon>hourglass_bottom</mat-icon>
+          <span class="time-label">Đã làm:</span>
+          <span class="time-value">{{ task.timeSpent }} phút</span>
+        </div>
+      </div>
+
+      <!-- Reporter -->
+      <div class="sidebar-section">
+        <h4>Người tạo</h4>
+        <div class="assignee-display" *ngIf="task.reporterId">
+          <div class="avatar" [style.background]="getAvatarColor(task.reporterId)">
+            {{ getInitials(getUserName(task.reporterId)) }}
+          </div>
+          <span>{{ getUserName(task.reporterId) }}</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="sidebar-actions" *ngIf="isEditing">
+        <button mat-button (click)="cancelEditing()">Hủy</button>
+        <button mat-flat-button color="primary" (click)="saveTask()" [disabled]="saving">
+          {{ saving ? 'Đang lưu...' : 'Lưu' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div class="loading-state" *ngIf="loading">
+  <mat-progress-spinner mode="indeterminate" diameter="48" color="primary"></mat-progress-spinner>
+  <p>Đang tải task...</p>
+</div>

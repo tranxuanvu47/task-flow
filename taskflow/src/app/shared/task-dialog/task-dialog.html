@@ -18,21 +18,275 @@
         <label class="field-label">
           <mat-icon>notes</mat-icon> Mô tả
         </label>
-        <textarea class="description-input"
-                  [(ngModel)]="task.description"
-                  rows="6"
-                  placeholder="Mô tả chi tiết công việc cần thực hiện, yêu cầu, ghi chú..."></textarea>
+        <div class="description-section">
+          <div class="description-toolbar">
+            <button type="button" class="toolbar-btn" (click)="formatDoc('bold')" title="Đậm">
+              <mat-icon>format_bold</mat-icon>
+            </button>
+            <button type="button" class="toolbar-btn" (click)="formatDoc('italic')" title="Nghiêng">
+              <mat-icon>format_italic</mat-icon>
+            </button>
+            <button type="button" class="toolbar-btn" (click)="formatDoc('underline')" title="Gạch chân">
+              <mat-icon>format_underlined</mat-icon>
+            </button>
+            <div class="toolbar-divider"></div>
+            <button type="button" class="toolbar-btn" (click)="formatDoc('insertUnorderedList')" title="Danh sách">
+              <mat-icon>format_list_bulleted</mat-icon>
+            </button>
+            <button type="button" class="toolbar-btn" (click)="formatDoc('insertOrderedList')" title="Danh sách số">
+              <mat-icon>format_list_numbered</mat-icon>
+            </button>
+            <div class="toolbar-divider"></div>
+            <button type="button" class="toolbar-btn" (click)="insertLink()" title="Chèn link">
+              <mat-icon>link</mat-icon>
+            </button>
+            <button type="button" class="toolbar-btn" (click)="insertImage()" title="Chèn ảnh">
+              <mat-icon>image</mat-icon>
+            </button>
+            <button type="button" class="toolbar-btn" (click)="insertVideo()" title="Chèn video">
+              <mat-icon>videocam</mat-icon>
+            </button>
+            <div class="toolbar-divider"></div>
+            <select class="font-size-select" (change)="changeFontSize($event)" title="Cỡ chữ">
+              <option value="3">Nhỏ</option>
+              <option value="4" selected>Normal</option>
+              <option value="5">Lớn</option>
+              <option value="6">Rất lớn</option>
+            </select>
+            <div class="toolbar-divider"></div>
+            <button type="button" class="toolbar-btn" (click)="formatDoc('removeFormat')" title="Xóa định dạng">
+              <mat-icon>format_clear</mat-icon>
+            </button>
+            <div class="toolbar-spacer"></div>
+            <button type="button" class="toolbar-btn markdown-toggle-btn" 
+                    [class.active]="showMarkdownPreview"
+                    (click)="toggleMarkdownPreview()"
+                    title="Xem trước Markdown">
+              <mat-icon>preview</mat-icon>
+            </button>
+          </div>
+          <!-- Editor Mode -->
+          <div
+            #editorRef
+            class="description-editor"
+            contenteditable="true"
+            [class.hidden]="showMarkdownPreview"
+            [innerHTML]="task.description"
+            (input)="onEditorInput($event)"
+            (blur)="onEditorBlur($event)"
+            (paste)="onPaste($event)"
+            data-placeholder="Mô tả chi tiết công việc, yêu cầu, ghi chú..."
+          ></div>
+          <!-- Markdown Preview Mode -->
+          <div
+            class="description-preview markdown-preview"
+            *ngIf="showMarkdownPreview"
+            [attr.data-placeholder]="showMarkdownPreview ? '' : null"
+          >
+            <div class="markdown-content" *ngIf="task.description" [innerHTML]="task.description | markdown"></div>
+            <div class="empty-preview" *ngIf="!task.description">Không có mô tả</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== COMMENTS SECTION ====== -->
+      <div class="comments-section" *ngIf="task.id">
+        <label class="field-label">
+          <mat-icon>comment</mat-icon> Bình luận <span class="comment-count">({{ comments.length }})</span>
+        </label>
+
+        <!-- Add comment form -->
+        <div class="comment-form">
+          <div class="comment-avatar" [style.background]="getAvatarColor(currentUser?.uid || '')">
+            {{ getInitials(getCurrentUserName()) }}
+          </div>
+          <div class="comment-input-wrapper">
+            <textarea [(ngModel)]="commentInput"
+                       placeholder="Viết bình luận..."
+                       rows="2"
+                       class="comment-textarea"></textarea>
+            <div class="comment-actions" *ngIf="commentInput.trim()">
+              <button mat-button type="button" (click)="commentInput = ''">Hủy</button>
+              <button mat-flat-button color="primary" type="button" (click)="submitComment()">
+                Gửi
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comments list -->
+        <div class="comments-list">
+          <div class="comment-item" *ngFor="let comment of comments">
+            <div class="comment-avatar" [style.background]="getAvatarColor(comment.authorId)">
+              {{ getInitials(getAuthorName(comment.authorId)) }}
+            </div>
+            <div class="comment-body">
+              <div class="comment-header">
+                <strong>{{ getAuthorName(comment.authorId) }}</strong>
+                <span class="comment-time">{{ getRelativeTime(comment.createdAt) }}</span>
+                <div class="comment-menu" *ngIf="comment.authorId === currentUser?.uid">
+                  <button mat-icon-button class="comment-menu-btn" [matMenuTriggerFor]="commentMenu">
+                    <mat-icon>more_horiz</mat-icon>
+                  </button>
+                  <mat-menu #commentMenu="matMenu">
+                    <button mat-menu-item (click)="startEditComment(comment); commentInput = comment.content">
+                      <mat-icon>edit</mat-icon> Sửa
+                    </button>
+                    <button mat-menu-item (click)="deleteComment(comment.id!)">
+                      <mat-icon>delete</mat-icon> Xóa
+                    </button>
+                  </mat-menu>
+                </div>
+              </div>
+              <div class="comment-content" *ngIf="editingCommentId !== comment.id" [innerHTML]="comment.content"></div>
+              <div class="comment-edit-form" *ngIf="editingCommentId === comment.id">
+                <textarea [(ngModel)]="commentInput" rows="2" class="comment-textarea"></textarea>
+                <div class="comment-actions">
+                  <button mat-button type="button" (click)="cancelEditComment()">Hủy</button>
+                  <button mat-flat-button color="primary" type="button" (click)="saveEditComment(comment)">
+                    Lưu
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="no-comments" *ngIf="!comments.length">
+            Chưa có bình luận nào.
+          </p>
+        </div>
+      </div>
+
+      <!-- ====== ACTIVITY TIMELINE SECTION ====== -->
+      <div class="activity-section" *ngIf="task.id">
+        <div class="activity-header" (click)="toggleActivityTimeline()">
+          <label class="field-label">
+            <mat-icon>history</mat-icon> Hoạt động <span class="activity-count">({{ activities.length }})</span>
+          </label>
+          <button mat-icon-button class="activity-toggle-btn">
+            <mat-icon>{{ showActivityTimeline ? 'expand_less' : 'expand_more' }}</mat-icon>
+          </button>
+        </div>
+
+        <div class="activity-timeline" *ngIf="showActivityTimeline">
+          <div class="activity-item" *ngFor="let activity of activities">
+            <div class="activity-icon" [style.background]="getActivityIconColor(activity.action)">
+              <mat-icon>{{ getActivityIcon(activity.action) }}</mat-icon>
+            </div>
+            <div class="activity-content">
+              <div class="activity-text">
+                <strong>{{ activity.userName }}</strong>
+                {{ getActivityDescription(activity) }}
+                <span class="activity-change" *ngIf="getActivityChangeText(activity)">
+                  ({{ getActivityChangeText(activity) }})
+                </span>
+              </div>
+              <div class="activity-time">{{ getRelativeTime(activity.createdAt) }}</div>
+            </div>
+          </div>
+
+          <p class="no-activity" *ngIf="!activities.length">
+            Chưa có hoạt động nào.
+          </p>
+        </div>
       </div>
     </div>
 
     <!-- ====== RIGHT PANEL: Metadata ====== -->
     <div class="sidebar-panel">
 
+      <!-- Issue Type -->
+      <div class="meta-section">
+        <label class="meta-label">
+          <mat-icon>category</mat-icon>
+          Loại Issue
+        </label>
+        <mat-button-toggle-group [(ngModel)]="task.issueType" class="issue-type-group">
+          <mat-button-toggle value="task" class="issue-type-toggle">
+            <mat-icon>task_alt</mat-icon>
+            <span>Task</span>
+          </mat-button-toggle>
+          <mat-button-toggle value="bug" class="issue-type-toggle">
+            <mat-icon>bug_report</mat-icon>
+            <span>Bug</span>
+          </mat-button-toggle>
+          <mat-button-toggle value="story" class="issue-type-toggle">
+            <mat-icon>auto_stories</mat-icon>
+            <span>Story</span>
+          </mat-button-toggle>
+          <mat-button-toggle value="epic" class="issue-type-toggle">
+            <mat-icon>rocket_launch</mat-icon>
+            <span>Epic</span>
+          </mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+
+      <!-- Story Points -->
+      <div class="meta-section">
+        <label class="meta-label">
+          <mat-icon>donut_large</mat-icon>
+          Story Points
+        </label>
+        <div class="story-points-input">
+          <button type="button" class="sp-btn" (click)="adjustStoryPoints(-1)">
+            <mat-icon>remove</mat-icon>
+          </button>
+          <div class="sp-value" [ngClass]="getStoryPointsClass()">
+            {{ task.storyPoints || 0 }}
+          </div>
+          <button type="button" class="sp-btn" (click)="adjustStoryPoints(1)">
+            <mat-icon>add</mat-icon>
+          </button>
+        </div>
+        <div class="story-points-presets">
+          <button type="button" class="sp-preset" *ngFor="let val of storyPointsOptions"
+                  [class.active]="task.storyPoints === val"
+                  (click)="task.storyPoints = val">
+            {{ val }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Time Estimate -->
+      <div class="meta-section">
+        <label class="meta-label">
+          <mat-icon>timer</mat-icon>
+          Ước tính
+        </label>
+        <div class="time-input-row">
+          <input type="number" class="time-input" [(ngModel)]="timeEstimateHours"
+                 placeholder="0" min="0" max="999" (change)="updateTimeEstimate()">
+          <span class="time-unit">giờ</span>
+          <input type="number" class="time-input time-input-sm" [(ngModel)]="timeEstimateMinutes"
+                 placeholder="0" min="0" max="59" (change)="updateTimeEstimate()">
+          <span class="time-unit">phút</span>
+        </div>
+      </div>
+
+      <!-- Time Spent -->
+      <div class="meta-section">
+        <label class="meta-label">
+          <mat-icon>schedule</mat-icon>
+          Đã làm
+        </label>
+        <div class="time-input-row">
+          <input type="number" class="time-input" [(ngModel)]="timeSpentHours"
+                 placeholder="0" min="0" max="999" (change)="updateTimeSpent()">
+          <span class="time-unit">giờ</span>
+          <input type="number" class="time-input time-input-sm" [(ngModel)]="timeSpentMinutes"
+                 placeholder="0" min="0" max="59" (change)="updateTimeSpent()">
+          <span class="time-unit">phút</span>
+        </div>
+      </div>
+
       <!-- Priority -->
       <div class="meta-section">
         <label class="meta-label">Độ ưu tiên</label>
         <mat-form-field appearance="outline" class="meta-select">
           <mat-select [(ngModel)]="task.priority">
+            <mat-select-trigger>
+              <span class="priority-trigger" [ngClass]="getPriorityClass(task.priority)">{{ task.priority }}</span>
+            </mat-select-trigger>
             <mat-option value="Low">
               <span class="priority-opt critical-low">
                 <mat-icon>arrow_downward</mat-icon> Low
@@ -57,11 +311,95 @@
         </mat-form-field>
       </div>
 
+      <!-- Labels Section -->
+      <div class="labels-section">
+        <label class="meta-label">
+          <mat-icon>label</mat-icon>
+          Nhãn
+        </label>
+
+        <!-- Selected labels as chips -->
+        <div class="selected-labels">
+          <span class="label-chip"
+                *ngFor="let labelId of selectedLabelIds"
+                [style.background]="getLabelById(labelId)?.color || '#ccc'"
+                [style.color]="getLabelContrastColor(getLabelById(labelId)?.color || '#ccc')">
+            {{ getLabelById(labelId)?.name }}
+          </span>
+
+          <button mat-stroked-button class="add-label-btn" (click)="showLabelManager = !showLabelManager">
+            <mat-icon>add</mat-icon>
+          </button>
+        </div>
+
+        <!-- Label manager panel -->
+        <div class="label-manager" *ngIf="showLabelManager">
+          <div class="label-grid">
+            <div class="label-option"
+                 *ngFor="let label of labels"
+                 [class.selected]="isLabelSelected(label.id!)"
+                 (click)="toggleLabel(label.id!); saveLabelsToTask()">
+              <span class="label-dot" [style.background]="label.color"></span>
+              <span class="label-name">{{ label.name }}</span>
+              <mat-icon class="label-check" *ngIf="isLabelSelected(label.id!)">check</mat-icon>
+            </div>
+          </div>
+
+          <div class="create-label-form">
+            <input [(ngModel)]="newLabelName" placeholder="Tên nhãn..." class="label-input" />
+            <div class="color-picker">
+              <span class="color-option"
+                    *ngFor="let color of predefinedColors"
+                    [style.background]="color"
+                    [class.selected]="newLabelColor === color"
+                    (click)="newLabelColor = color">
+              </span>
+            </div>
+            <button mat-flat-button color="primary" class="create-label-btn"
+                    (click)="createNewLabel()"
+                    [disabled]="!newLabelName.trim()">
+              Tạo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Start Date -->
+      <div class="meta-section">
+        <label class="meta-label">
+          <mat-icon>play_arrow</mat-icon> Ngày bắt đầu
+        </label>
+        <mat-form-field appearance="outline" class="meta-date-field">
+          <input matInput [matDatepicker]="startDatePicker" [(ngModel)]="task.startDate" placeholder="Chọn ngày">
+          <mat-datepicker-toggle matSuffix [for]="startDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #startDatePicker></mat-datepicker>
+        </mat-form-field>
+      </div>
+
+      <!-- Due Date -->
+      <div class="meta-section">
+        <label class="meta-label">
+          <mat-icon>event</mat-icon> Ngày hết hạn
+        </label>
+        <mat-form-field appearance="outline" class="meta-date-field">
+          <input matInput [matDatepicker]="dueDatePicker" [(ngModel)]="task.dueDate" placeholder="Chọn ngày">
+          <mat-datepicker-toggle matSuffix [for]="dueDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #dueDatePicker></mat-datepicker>
+        </mat-form-field>
+      </div>
+
       <!-- Assignee -->
       <div class="meta-section">
         <label class="meta-label">Người thực hiện</label>
         <mat-form-field appearance="outline" class="meta-select">
           <mat-select [(ngModel)]="task.assigneeId">
+            <mat-select-trigger>
+              <span *ngIf="task.assigneeId" class="assignee-trigger-display">
+                <span class="assignee-trigger" [style.background]="getAvatarColor(task.assigneeId)">{{ getInitials(getAssigneeName()) }}</span>
+                <span class="assignee-name">{{ getAssigneeName() }}</span>
+              </span>
+              <span *ngIf="!task.assigneeId" class="unassigned-label">Chưa giao</span>
+            </mat-select-trigger>
             <mat-option value="">
               <span class="unassigned-opt">
                 <mat-icon>person_add</mat-icon> Chưa giao

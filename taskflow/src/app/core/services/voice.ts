@@ -4,26 +4,30 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class VoiceNotificationService {
-  private synthesis: SpeechSynthesis;
-  private voice?: SpeechSynthesisVoice;
+  private audioContext: AudioContext | null = null;
 
-  constructor() {
-    this.synthesis = window.speechSynthesis;
-    // Tìm giọng nói tiếng Việt nếu có
-    window.speechSynthesis.onvoiceschanged = () => {
-      const voices = this.synthesis.getVoices();
-      this.voice = voices.find(v => v.lang.includes('vi')) || voices[0];
-    };
-  }
+  async play() {
+    try {
+      this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      if (this.audioContext.state === 'suspended') {
+        await this.audioContext.resume();
+      }
+      const oscillator = this.audioContext.createOscillator();
+      const gainNode = this.audioContext.createGain();
 
-  speak(text: string) {
-    if (!this.synthesis) return;
-    const utterance = new SpeechSynthesisUtterance(text);
-    if (this.voice) {
-      utterance.voice = this.voice;
+      oscillator.connect(gainNode);
+      gainNode.connect(this.audioContext.destination);
+
+      oscillator.frequency.setValueAtTime(880, this.audioContext.currentTime);
+      oscillator.frequency.setValueAtTime(1320, this.audioContext.currentTime + 0.1);
+
+      gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.3);
+
+      oscillator.start(this.audioContext.currentTime);
+      oscillator.stop(this.audioContext.currentTime + 0.3);
+    } catch (e) {
+      console.warn('Audio notification not supported:', e);
     }
-    utterance.lang = 'vi-VN';
-    utterance.rate = 1.0;
-    this.synthesis.speak(utterance);
   }
 }

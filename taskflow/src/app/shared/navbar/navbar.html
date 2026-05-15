@@ -13,17 +13,110 @@
 
   <span class="spacer"></span>
 
-  <div class="user-section" *ngIf="user">
+  <div class="navbar-right" *ngIf="user">
+    <!-- Theme Toggle -->
+    <button mat-icon-button class="theme-toggle-btn"
+            (click)="toggleTheme()"
+            [matTooltip]="(themeService.isDarkMode ? 'Switch to light' : 'Chuyển sang chế độ tối')"
+            aria-label="Toggle theme">
+      <mat-icon>{{ themeService.isDarkMode ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+
+    <!-- Language Switcher -->
+    <div class="lang-switcher" [matMenuTriggerFor]="langMenu">
+      <span class="lang-current">{{ i18n.getCurrentLanguage() === 'vi' ? 'VI' : 'EN' }}</span>
+      <mat-icon class="lang-arrow">expand_more</mat-icon>
+    </div>
+
+    <mat-menu #langMenu="matMenu" class="lang-dropdown-menu">
+      <button mat-menu-item (click)="setLanguage('en')" [class.active-lang]="i18n.getCurrentLanguage() === 'en'">
+        <span class="lang-flag">EN</span>
+        <span>English</span>
+        <mat-icon *ngIf="i18n.getCurrentLanguage() === 'en'" class="lang-check">check</mat-icon>
+      </button>
+      <button mat-menu-item (click)="setLanguage('vi')" [class.active-lang]="i18n.getCurrentLanguage() === 'vi'">
+        <span class="lang-flag">VI</span>
+        <span>Tiếng Việt</span>
+        <mat-icon *ngIf="i18n.getCurrentLanguage() === 'vi'" class="lang-check">check</mat-icon>
+      </button>
+    </mat-menu>
+
+    <!-- Search Bar -->
+    <button class="search-bar-trigger" (click)="openSearchDialog()">
+      <mat-icon>search</mat-icon>
+      <span class="search-placeholder">Tìm kiếm...</span>
+      <span class="search-shortcut">
+        <kbd>Ctrl</kbd>
+        <kbd>K</kbd>
+      </span>
+    </button>
+
+    <!-- Notification Bell -->
+    <div class="notification-wrapper">
+      <button mat-icon-button class="notif-bell-btn"
+              (click)="toggleNotificationPanel(); $event.stopPropagation()">
+        <span class="bell-icon-wrapper"
+              [matBadge]="unreadCount > 0 ? unreadCount : null"
+              matBadgeColor="warn"
+              matBadgeSize="small"
+              [matBadgeHidden]="unreadCount === 0">
+          <mat-icon>notifications</mat-icon>
+        </span>
+      </button>
+
+      <div class="notification-panel" *ngIf="showNotificationPanel" (click)="$event.stopPropagation()">
+        <div class="panel-header">
+          <span class="panel-title">Thông báo</span>
+          <div class="panel-actions">
+            <button mat-button class="mark-all-btn" (click)="markAllAsRead()"
+                    *ngIf="unreadCount > 0">
+              Đánh dấu tất cả đã đọc
+            </button>
+            <button mat-icon-button class="close-panel-btn" (click)="showNotificationPanel = false">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div class="notif-item"
+               *ngFor="let notif of notifications"
+               [class.unread]="!notif.isRead"
+               (click)="onNotificationClick(notif, $event)">
+            <div class="notif-icon-wrapper">
+              <mat-icon class="notif-icon">{{ getNotifIcon(notif) }}</mat-icon>
+            </div>
+            <div class="notif-content">
+              <p class="notif-message">{{ notif.message }}</p>
+              <span class="notif-time">{{ getRelativeTime(notif.createdAt) }}</span>
+            </div>
+            <button mat-icon-button class="notif-close-btn"
+                    (click)="deleteNotification(notif, $event)">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+
+          <div class="empty-notif" *ngIf="!notifications.length">
+            <mat-icon>notifications_none</mat-icon>
+            <p>Không có thông báo nào</p>
+          </div>
+
+          <button mat-stroked-button class="load-more-btn" *ngIf="notifHasMore" (click)="loadMoreNotifications()">
+            <mat-icon>expand_more</mat-icon>
+            Xem thêm
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- User avatar + name -->
-    <div class="user-pill">
+    <div class="user-pill" [matMenuTriggerFor]="userMenu">
       <div class="user-avatar" [style.background]="getAvatarColor(user.uid)">
         {{ getInitials(user.displayName) }}
       </div>
       <span class="user-name">{{ user.displayName }}</span>
       <span class="user-role-badge">{{ user.role }}</span>
-
-      <!-- User menu -->
-      <button class="user-menu-btn" [matMenuTriggerFor]="userMenu" aria-label="Menu">
+      <button class="user-menu-btn" aria-label="Menu">
         <mat-icon>expand_more</mat-icon>
       </button>
     </div>
@@ -39,6 +132,10 @@
         </div>
       </div>
       <mat-divider></mat-divider>
+      <button mat-menu-item routerLink="/dashboard" class="menu-item">
+        <mat-icon>dashboard</mat-icon>
+        <span>Dashboard</span>
+      </button>
       <button mat-menu-item type="button" (click)="openDisplayNameDialog()" class="menu-item">
         <mat-icon>edit</mat-icon>
         <span>Đổi tên hiển thị</span>

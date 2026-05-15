@@ -1,0 +1,106 @@
+<div class="share-page">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <mat-progress-spinner mode="indeterminate" diameter="48" color="primary"></mat-progress-spinner>
+    <p>Đang tải board...</p>
+  </div>
+
+  <!-- Not Found State -->
+  <div *ngIf="!loading && notFound" class="not-found-state">
+    <div class="not-found-icon">
+      <mat-icon>link_off</mat-icon>
+    </div>
+    <h2>Board không tồn tại</h2>
+    <p>Liên kết này có thể đã bị xóa hoặc không hợp lệ.</p>
+    <button mat-flat-button color="primary" routerLink="/boards">
+      <mat-icon>view_kanban</mat-icon>
+      Đi đến Dashboard
+    </button>
+  </div>
+
+  <!-- Share View Content -->
+  <div *ngIf="!loading && !notFound && board" class="share-content">
+    <!-- Header -->
+    <div class="share-header">
+      <div class="header-info">
+        <div class="board-icon">
+          <mat-icon>view_kanban</mat-icon>
+        </div>
+        <div class="board-title-section">
+          <h1>{{ board.title }}</h1>
+          <span class="board-description" *ngIf="board.description">{{ board.description }}</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="guest-badge">
+          <mat-icon>visibility</mat-icon>
+          <span>Chế độ xem</span>
+        </div>
+        <button mat-flat-button color="primary" (click)="requestAccess()" [disabled]="requestingAccess">
+          <mat-icon>person_add</mat-icon>
+          {{ requestingAccess ? 'Đang gửi...' : 'Yêu cầu quyền truy cập' }}
+        </button>
+        <button mat-stroked-button (click)="goToBoard()" *ngIf="isGuest">
+          <mat-icon>login</mat-icon>
+          Đăng nhập
+        </button>
+      </div>
+    </div>
+
+    <!-- Board Preview -->
+    <div class="board-preview">
+      <div class="preview-notice">
+        <mat-icon>info</mat-icon>
+        <span>Bạn đang xem trước board. Đăng nhập để có quyền chỉnh sửa.</span>
+      </div>
+
+      <!-- Simple Board Display -->
+      <div class="simple-board-grid">
+        <div class="simple-column">
+          <div class="column-header">
+            <span class="column-title">To Do</span>
+            <span class="column-count">0</span>
+          </div>
+          <div class="column-tasks">
+            <p class="no-tasks">Chưa có task</p>
+          </div>
+        </div>
+
+        <div class="simple-column">
+          <div class="column-header inprogress">
+            <span class="column-title">In Progress</span>
+            <span class="column-count">0</span>
+          </div>
+          <div class="column-tasks">
+            <p class="no-tasks">Chưa có task</p>
+          </div>
+        </div>
+
+        <div class="simple-column">
+          <div class="column-header review">
+            <span class="column-title">Review</span>
+            <span class="column-count">0</span>
+          </div>
+          <div class="column-tasks">
+            <p class="no-tasks">Chưa có task</p>
+          </div>
+        </div>
+
+        <div class="simple-column">
+          <div class="column-header done">
+            <span class="column-title">Done</span>
+            <span class="column-count">0</span>
+          </div>
+          <div class="column-tasks">
+            <p class="no-tasks">Chưa có task</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="share-footer">
+      <p>Powered by <strong>TaskFlow</strong></p>
+    </div>
+  </div>
+</div>

@@ -5,64 +5,75 @@
 .boards-page {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 0;
-  min-height: calc(100vh - 60px - 48px);
+  padding: 20px 24px 32px;
+  min-height: calc(100vh - 60px);
   box-sizing: border-box;
   animation: pageEnter 0.3s ease-out;
 }
 
-/* --- Page Header --- */
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 28px 28px 24px;
-  background: #fff;
-  border-radius: 0 0 16px 16px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
-  margin-bottom: 24px;
+/* --- Page Title Bar --- */
+.page-title-bar {
+  margin-bottom: 16px;
 
-  .header-left {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .header-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    background: linear-gradient(135deg, #0052cc, #0747a6);
-    border-radius: 12px;
-    flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(0, 82, 204, 0.3);
-
-    mat-icon {
-      color: #fff;
-      font-size: 24px;
-    }
-  }
-
-  h1 {
-    font-size: 24px;
+  .page-title {
+    font-size: 22px;
     font-weight: 800;
     color: #172b4d;
-    margin: 0 0 4px;
-    letter-spacing: -0.5px;
+    margin: 0 0 2px;
+    letter-spacing: -0.4px;
   }
 
-  .header-subtitle {
+  .page-subtitle {
     font-size: 13px;
     color: #6b778c;
     margin: 0;
   }
+}
+
+/* --- Action Bar --- */
+.action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(9, 30, 66, 0.06);
+  margin-bottom: 20px;
+
+  .action-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .action-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #0052cc, #0747a6);
+    border-radius: 10px;
+    flex-shrink: 0;
+    box-shadow: 0 3px 8px rgba(0, 82, 204, 0.25);
+
+    mat-icon {
+      color: #fff;
+      font-size: 20px;
+    }
+  }
+
+  .action-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: #172b4d;
+  }
 
   .btn-create-board {
     border-radius: 8px !important;
-    height: 44px;
-    padding: 0 24px;
+    height: 40px;
+    padding: 0 20px;
     font-weight: 600;
     box-shadow: 0 4px 14px rgba(0, 82, 204, 0.25) !important;
     transition: all 0.2s ease;
@@ -105,11 +116,15 @@
   padding: 0 4px;
 }
 
+.board-item-wrapper {
+  position: relative;
+}
+
 .board-card-wrapper {
   border-radius: 12px;
-  overflow: hidden;
   cursor: pointer;
   position: relative;
+  z-index: 1;
   transition: transform 0.25s cubic-bezier(0.2, 1, 0.2, 1), box-shadow 0.25s ease;
   box-shadow: 0 2px 8px rgba(9, 30, 66, 0.08);
 
@@ -192,10 +207,29 @@
     .card-action-btn {
       width: 30px;
       height: 30px;
+      min-width: 30px !important;
+      min-height: 30px !important;
+      padding: 0 !important;
       border-radius: 6px;
       background: rgba(255, 255, 255, 0.2);
       backdrop-filter: blur(8px);
       color: #fff !important;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+
+      ::ng-deep .mat-mdc-button-persistent-ripple {
+        border-radius: 6px !important;
+      }
+
+      ::ng-deep .mdc-button__ripple {
+        border-radius: 6px !important;
+      }
+
+      ::ng-deep .mat-mdc-focus-indicator {
+        border-radius: 6px !important;
+      }
 
       mat-icon {
         font-size: 16px;
@@ -297,19 +331,23 @@
   top: 0;
   left: 0;
   right: 0;
-  bottom: 0;
+  height: 100%;
   background: rgba(255, 255, 255, 0.97);
   backdrop-filter: blur(8px);
   border-radius: 12px;
-  z-index: 10;
+  z-index: 11;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: stretch;
   padding: 16px;
   animation: fadeIn 0.2s ease;
+  box-sizing: border-box;
 
   .edit-form {
     width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto;
   }
 
   .edit-header {
@@ -478,6 +516,14 @@
 
     button {
       color: #6b778c;
+      width: 32px !important;
+      height: 32px !important;
+      min-width: 32px !important;
+      min-height: 32px !important;
+      padding: 0 !important;
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
       &:hover { color: #172b4d; }
     }
   }
@@ -614,5 +660,222 @@
 
   .board-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================
+   TEMPLATE SELECTOR STYLES
+   ============================================ */
+.template-selector {
+  animation: fadeSlideIn 0.3s ease-out;
+
+  .template-title {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #172b4d;
+  }
+
+  .template-subtitle {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: #6b778c;
+  }
+
+  .template-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 8px;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: #f4f5f7;
+      border-radius: 3px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #c1c7d0;
+      border-radius: 3px;
+
+      &:hover {
+        background: #97a0af;
+      }
+    }
+  }
+
+  .template-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    background: #fafbfc;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: #f0f4ff;
+      border-color: #c1c7d0;
+    }
+
+    &.selected {
+      background: #e8f4ff;
+      border-color: #0052cc;
+      box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.15);
+    }
+
+    .template-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #0052cc, #0747a6);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      mat-icon {
+        color: #ffffff;
+        font-size: 22px;
+      }
+    }
+
+    .template-info {
+      flex: 1;
+      min-width: 0;
+
+      h4 {
+        margin: 0 0 4px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #172b4d;
+      }
+
+      p {
+        margin: 0 0 6px;
+        font-size: 12px;
+        color: #6b778c;
+        line-height: 1.4;
+      }
+
+      .template-columns {
+        font-size: 11px;
+        color: #97a0af;
+        font-weight: 500;
+      }
+    }
+
+    .template-check {
+      mat-icon {
+        color: #0052cc;
+        font-size: 20px;
+      }
+    }
+
+    &.scratch-card {
+      background: #fff;
+      border: 2px dashed #c1c7d0;
+
+      .template-icon {
+        background: linear-gradient(135deg, #6b778c, #97a0af);
+      }
+
+      &:hover {
+        background: #f4f5f7;
+        border-color: #97a0af;
+      }
+
+      &.selected {
+        background: #e8f4ff;
+        border-color: #0052cc;
+        border-style: solid;
+      }
+    }
+  }
+
+  .dialog-footer {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+
+    .btn-cancel {
+      border-radius: 6px !important;
+      color: #6b778c !important;
+      font-weight: 500;
+    }
+
+    .btn-create {
+      border-radius: 6px !important;
+      font-weight: 600;
+      height: 40px;
+      box-shadow: 0 2px 6px rgba(0, 82, 204, 0.2) !important;
+      transition: all 0.2s;
+
+      mat-icon {
+        font-size: 18px;
+        margin-right: 4px;
+      }
+
+      &:hover {
+        box-shadow: 0 4px 12px rgba(0, 82, 204, 0.3) !important;
+      }
+    }
+  }
+}
+
+.board-name-form {
+  animation: fadeSlideIn 0.3s ease-out;
+
+  .selected-template-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #f0f4ff;
+    border-radius: 8px;
+    margin-bottom: 16px;
+
+    .selected-template-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #0052cc, #0747a6);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      mat-icon {
+        color: #ffffff;
+        font-size: 18px;
+      }
+    }
+
+    span {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 600;
+      color: #172b4d;
+    }
+
+    .change-template-btn {
+      font-size: 12px;
+      color: #0052cc !important;
+      min-width: auto;
+      padding: 4px 8px;
+      height: auto;
+
+      mat-icon {
+        font-size: 14px;
+        margin-right: 4px;
+      }
+    }
   }
 }

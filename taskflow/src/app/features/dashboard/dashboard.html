@@ -1,0 +1,157 @@
+<div class="dashboard-page">
+  <div class="dashboard-header">
+    <div class="welcome-section">
+      <h1>Xin chào, {{ currentUser?.displayName || 'User' }}!</h1>
+      <p>Đây là tổng quan công việc của bạn</p>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <mat-progress-spinner mode="indeterminate" diameter="48" color="primary"></mat-progress-spinner>
+    <p>Đang tải dữ liệu...</p>
+  </div>
+
+  <div class="dashboard-content" *ngIf="!loading">
+    <!-- Quick Stats Cards -->
+    <div class="stats-cards">
+      <div class="stat-card stat-open" (click)="myTasks.length && null">
+        <div class="stat-icon">
+          <mat-icon>assignment</mat-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ totalOpen }}</span>
+          <span class="stat-label">Công việc đang mở</span>
+        </div>
+      </div>
+
+      <div class="stat-card stat-overdue" *ngIf="totalOverdue > 0" (click)="overdueTasks.length && null">
+        <div class="stat-icon">
+          <mat-icon>warning</mat-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ totalOverdue }}</span>
+          <span class="stat-label">Công việc quá hạn</span>
+        </div>
+      </div>
+
+      <div class="stat-card stat-review" (click)="tasksNeedingReview.length && null">
+        <div class="stat-icon">
+          <mat-icon>rate_review</mat-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ totalInReview }}</span>
+          <span class="stat-label">Cần review</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overdue Tasks Alert -->
+    <div class="section overdue-section" *ngIf="overdueTasks.length > 0">
+      <div class="section-header">
+        <h2>
+          <mat-icon class="alert-icon">warning</mat-icon>
+          Công việc quá hạn
+        </h2>
+        <span class="badge badge-danger">{{ overdueTasks.length }}</span>
+      </div>
+      <div class="task-list">
+        <div class="task-card overdue-task" *ngFor="let task of overdueTasks" (click)="navigateToTask(task)">
+          <div class="task-priority-indicator" [ngClass]="getPriorityClass(task.priority)">
+            <mat-icon>{{ getPriorityIcon(task.priority) }}</mat-icon>
+          </div>
+          <div class="task-content">
+            <div class="task-header">
+              <mat-icon class="task-type-icon">{{ getIssueTypeIcon(task.issueType) }}</mat-icon>
+              <span class="task-id" *ngIf="task.id">#{{ task.id.slice(-6).toUpperCase() }}</span>
+              <span class="task-title">{{ task.title }}</span>
+            </div>
+            <div class="task-meta">
+              <span class="due-date overdue">
+                <mat-icon>schedule</mat-icon>
+                {{ formatDueDate(task.dueDate) }}
+              </span>
+              <span class="board-link" (click)="navigateToBoard(task.boardId); $event.stopPropagation()">
+                <mat-icon>dashboard</mat-icon>
+                Board
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tasks by Status -->
+    <div class="tasks-by-status">
+      <div class="status-column" *ngFor="let group of taskGroups">
+        <div class="status-header" [style.border-color]="group.color">
+          <mat-icon [style.color]="group.color">{{ group.icon }}</mat-icon>
+          <h3>{{ group.title }}</h3>
+          <span class="task-count">{{ group.tasks.length }}</span>
+        </div>
+
+        <div class="status-tasks" *ngIf="group.tasks.length > 0">
+          <div class="mini-task-card" *ngFor="let task of group.tasks" (click)="navigateToTask(task)">
+            <div class="mini-task-priority" [ngClass]="getPriorityClass(task.priority)"></div>
+            <div class="mini-task-content">
+              <span class="mini-task-id" *ngIf="task.id">#{{ task.id.slice(-6).toUpperCase() }}</span>
+              <span class="mini-task-title">{{ task.title }}</span>
+              <div class="mini-task-meta">
+                <span class="due-date" *ngIf="task.dueDate" [class.overdue]="isOverdue(task)">
+                  <mat-icon>schedule</mat-icon>
+                  {{ formatDueDate(task.dueDate) }}
+                </span>
+                <span class="story-points" *ngIf="task.storyPoints">
+                  <mat-icon>star</mat-icon>
+                  {{ task.storyPoints }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-status" *ngIf="group.tasks.length === 0">
+          <mat-icon>check_circle</mat-icon>
+          <p>Không có công việc</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recently Viewed -->
+    <div class="section recent-section" *ngIf="recentlyViewedTasks.length > 0">
+      <div class="section-header">
+        <h2>
+          <mat-icon>history</mat-icon>
+          Công việc gần đây
+        </h2>
+      </div>
+      <div class="recent-tasks-grid">
+        <div class="recent-task-card" *ngFor="let task of recentlyViewedTasks" (click)="navigateToTask(task)">
+          <div class="recent-task-header">
+            <mat-icon class="task-type-icon">{{ getIssueTypeIcon(task.issueType) }}</mat-icon>
+            <span class="task-id" *ngIf="task.id">#{{ task.id.slice(-6).toUpperCase() }}</span>
+          </div>
+          <div class="recent-task-title">{{ task.title }}</div>
+          <div class="recent-task-status" [ngClass]="'status-' + task.columnId">
+            {{ task.columnId === 'todo' ? 'To Do' : 
+               task.columnId === 'inprogress' ? 'In Progress' : 
+               task.columnId === 'review' ? 'Review' : 'Done' }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-dashboard" *ngIf="myTasks.length === 0 && !loading">
+      <div class="empty-icon">
+        <mat-icon>assignment_turned_in</mat-icon>
+      </div>
+      <h3>Chưa có công việc nào được giao cho bạn</h3>
+      <p>Các công việc được giao sẽ xuất hiện ở đây</p>
+      <button mat-flat-button color="primary" routerLink="/boards">
+        <mat-icon>dashboard</mat-icon>
+        Xem các Board
+      </button>
+    </div>
+  </div>
+</div>

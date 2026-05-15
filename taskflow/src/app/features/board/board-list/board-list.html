@@ -1,14 +1,17 @@
 <div class="boards-page">
-  <!-- ====== HEADER ====== -->
-  <div class="page-header">
-    <div class="header-left">
-      <div class="header-icon">
+  <!-- ====== PAGE TITLE ====== -->
+  <div class="page-title-bar">
+    <h1 class="page-title">Dự án của bạn</h1>
+    <p class="page-subtitle">{{ filteredBoards.length }} board đang hoạt động</p>
+  </div>
+
+  <!-- ====== ACTION BAR ====== -->
+  <div class="action-bar">
+    <div class="action-bar-left">
+      <div class="action-icon">
         <mat-icon>view_kanban</mat-icon>
       </div>
-      <div>
-        <h1>Dự án của bạn</h1>
-        <p class="header-subtitle">{{ boards.length }} board đang hoạt động</p>
-      </div>
+      <span class="action-label">Kanban Boards</span>
     </div>
     <button mat-flat-button color="primary" class="btn-create-board" (click)="openCreateDialog()">
       <mat-icon>add</mat-icon>
@@ -24,83 +27,56 @@
 
   <!-- ====== BOARD GRID ====== -->
   <div class="board-grid" *ngIf="!loading">
-    <ng-container *ngFor="let board of boards; let i = index">
-      <div class="board-card-wrapper" [routerLink]="['/boards', board.id]">
-        <div class="board-card" [ngStyle]="{'background': getBoardColor(i).bg}">
+    <div class="board-card-wrapper" *ngFor="let board of filteredBoards"
+         [routerLink]="['/boards', board.id]">
+      <div class="board-card" [ngStyle]="{'background': getBoardColor(board).bg}">
 
-          <!-- Card header -->
-          <div class="card-header">
-            <div class="board-type-badge">
-              <mat-icon>view_kanban</mat-icon>
-              <span>Kanban Board</span>
-            </div>
-            <div class="card-actions-overlay" (click)="$event.stopPropagation()">
-              <button mat-icon-button class="card-action-btn" matTooltip="Sửa board"
-                      (click)="startEdit(board)">
-                <mat-icon>edit</mat-icon>
-              </button>
-              <button mat-icon-button class="card-action-btn card-action-delete"
-                      matTooltip="Xóa board" color="warn"
-                      (click)="deleteBoard(board)">
-                <mat-icon>delete</mat-icon>
-              </button>
-            </div>
+        <!-- Card header -->
+        <div class="card-header">
+          <div class="board-type-badge">
+            <mat-icon>view_kanban</mat-icon>
+            <span>Kanban Board</span>
           </div>
-
-          <!-- Board title & description -->
-          <div class="card-body">
-            <h3 class="board-title">{{ board.title }}</h3>
-            <p class="board-description" *ngIf="board.description">
-              {{ board.description }}
-            </p>
-            <p class="board-description no-desc" *ngIf="!board.description">
-              Không có mô tả
-            </p>
-          </div>
-
-          <!-- Card footer -->
-          <div class="card-footer">
-            <div class="card-meta">
-              <mat-icon>schedule</mat-icon>
-              <span>{{ formatDate(board.createdAt) }}</span>
-            </div>
-            <div class="card-enter">
-              <mat-icon>arrow_forward</mat-icon>
-            </div>
+          <div class="card-actions-overlay" (click)="$event.stopPropagation()">
+            <button mat-icon-button class="card-action-btn" matTooltip="Sửa board"
+                    (click)="startEdit(board)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button class="card-action-btn card-action-delete"
+                    matTooltip="Xóa board" color="warn"
+                    (click)="deleteBoard(board)">
+              <mat-icon>delete</mat-icon>
+            </button>
           </div>
         </div>
 
-        <!-- Edit overlay -->
-        <div class="edit-form-overlay" *ngIf="editingBoardId === board.id" (click)="$event.stopPropagation()">
-          <div class="edit-form">
-            <div class="edit-header">
-              <mat-icon>edit</mat-icon>
-              <span>Sửa Board</span>
-            </div>
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Tên Board</mat-label>
-              <input matInput [(ngModel)]="editTitle" placeholder="Nhập tên board">
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Mô tả</mat-label>
-              <textarea matInput [(ngModel)]="editDescription" rows="2"
-                        placeholder="Mô tả ngắn (tùy chọn)"></textarea>
-            </mat-form-field>
-            <div class="edit-actions">
-              <button mat-button class="btn-cancel-edit" (click)="cancelEdit()">Hủy</button>
-              <button mat-flat-button color="primary" (click)="editBoard(board)"
-                      [disabled]="!editTitle.trim()">
-                <mat-icon>save</mat-icon> Lưu
-              </button>
-            </div>
+        <!-- Board title & description -->
+        <div class="card-body">
+          <h3 class="board-title">{{ board.title }}</h3>
+          <p class="board-description" *ngIf="board.description">
+            {{ board.description }}
+          </p>
+          <p class="board-description no-desc" *ngIf="!board.description">
+            Không có mô tả
+          </p>
+        </div>
+
+        <!-- Card footer -->
+        <div class="card-footer">
+          <div class="card-meta">
+            <mat-icon>schedule</mat-icon>
+            <span>{{ formatDate(board.createdAt) }}</span>
+          </div>
+          <div class="card-enter">
+            <mat-icon>arrow_forward</mat-icon>
           </div>
         </div>
       </div>
-    </ng-container>
+    </div>
   </div>
 
   <!-- ====== EMPTY STATE ====== -->
-  <div *ngIf="!loading && boards.length === 0" class="empty-state">
+  <div *ngIf="!loading && filteredBoards.length === 0" class="empty-state">
     <div class="empty-illustration">
       <mat-icon>dashboard_customize</mat-icon>
     </div>
@@ -130,41 +106,108 @@
     </div>
 
     <div class="dialog-body">
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Tên Board</mat-label>
-        <input matInput [(ngModel)]="boardTitle" cdkFocusInitial
-               placeholder="VD: Dự án thiết kế website">
-      </mat-form-field>
+      <!-- Template Selection Step -->
+      <div class="template-selector" *ngIf="showTemplateSelector">
+        <h3 class="template-title">Chọn mẫu Board</h3>
+        <p class="template-subtitle">Chọn một mẫu để bắt đầu hoặc tạo board trắng</p>
 
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Mô tả (tùy chọn)</mat-label>
-        <textarea matInput [(ngModel)]="boardDescription" rows="2"
-                  placeholder="Mô tả ngắn về dự án này"></textarea>
-      </mat-form-field>
+        <div class="template-grid">
+          <div class="template-card"
+               *ngFor="let template of templates"
+               [class.selected]="selectedTemplateId === template.id"
+               (click)="selectTemplate(template.id)">
+            <div class="template-icon">
+              <mat-icon>{{ template.icon }}</mat-icon>
+            </div>
+            <div class="template-info">
+              <h4>{{ template.name }}</h4>
+              <p>{{ template.description }}</p>
+              <span class="template-columns">{{ template.columns.length }} cột</span>
+            </div>
+            <div class="template-check" *ngIf="selectedTemplateId === template.id">
+              <mat-icon>check_circle</mat-icon>
+            </div>
+          </div>
 
-      <!-- Color picker -->
-      <div class="color-picker">
-        <label class="color-picker-label">Màu nền</label>
-        <div class="color-options">
-          <button class="color-option"
-                  *ngFor="let color of boardColors"
-                  [ngClass]="{'selected': selectedColorId === color.id}"
-                  [ngStyle]="{'background': color.bg}"
-                  (click)="selectColor(color.id)"
-                  [attr.aria-label]="'Chọn màu ' + color.id">
+          <div class="template-card scratch-card"
+               [class.selected]="selectedTemplateId === null"
+               (click)="selectTemplate(null)">
+            <div class="template-icon">
+              <mat-icon>dashboard</mat-icon>
+            </div>
+            <div class="template-info">
+              <h4>Board trắng</h4>
+              <p>Bắt đầu với một board trống và tùy chỉnh</p>
+              <span class="template-columns">Tùy chỉnh</span>
+            </div>
+            <div class="template-check" *ngIf="selectedTemplateId === null">
+              <mat-icon>check_circle</mat-icon>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialog-footer">
+          <button mat-button class="btn-cancel" (click)="closeCreateDialog()">Hủy bỏ</button>
+          <button mat-flat-button color="primary" class="btn-create"
+                  (click)="proceedToBoardName()">
+            <mat-icon>arrow_forward</mat-icon>
+            Tiếp tục
           </button>
         </div>
       </div>
-    </div>
 
-    <div class="dialog-footer">
-      <button mat-button class="btn-cancel" (click)="closeCreateDialog()">Hủy bỏ</button>
-      <button mat-flat-button color="primary" class="btn-create"
-              (click)="submitCreateBoard()"
-              [disabled]="!boardTitle.trim()">
-        <mat-icon>add_task</mat-icon>
-        Tạo Board
-      </button>
+      <!-- Board Name Step -->
+      <div class="board-name-form" *ngIf="!showTemplateSelector">
+        <div class="selected-template-info" *ngIf="selectedTemplateId">
+          <div class="selected-template-icon" *ngIf="getTemplateById(selectedTemplateId)">
+            <mat-icon>{{ getTemplateById(selectedTemplateId)!.icon }}</mat-icon>
+          </div>
+          <span>{{ getTemplateById(selectedTemplateId)?.name }}</span>
+          <button mat-button class="change-template-btn" (click)="goBackToTemplates()">
+            Thay đổi
+          </button>
+        </div>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Tên Board</mat-label>
+          <input matInput [(ngModel)]="boardTitle" cdkFocusInitial
+                 placeholder="VD: Dự án thiết kế website">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Mô tả (tùy chọn)</mat-label>
+          <textarea matInput [(ngModel)]="boardDescription" rows="2"
+                    placeholder="Mô tả ngắn về dự án này"></textarea>
+        </mat-form-field>
+
+        <!-- Color picker -->
+        <div class="color-picker">
+          <label class="color-picker-label">Màu nền</label>
+          <div class="color-options">
+            <button class="color-option"
+                    *ngFor="let color of boardColors"
+                    [ngClass]="{'selected': selectedColorId === color.id}"
+                    [ngStyle]="{'background': color.bg}"
+                    (click)="selectColor(color.id)"
+                    [attr.aria-label]="'Chọn màu ' + color.id">
+            </button>
+          </div>
+        </div>
+
+        <div class="dialog-footer">
+          <button mat-button class="btn-cancel" (click)="goBackToTemplates()">
+            <mat-icon>arrow_back</mat-icon>
+            Quay lại
+          </button>
+          <button mat-flat-button color="primary" class="btn-create"
+                  (click)="submitCreateBoard()"
+                  [disabled]="!boardTitle.trim() || creatingBoard">
+            <mat-icon *ngIf="creatingBoard" class="spin">sync</mat-icon>
+            <mat-icon *ngIf="!creatingBoard">add_task</mat-icon>
+            {{ creatingBoard ? 'Đang tạo...' : 'Tạo Board' }}
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </div>

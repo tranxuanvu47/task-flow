@@ -1,0 +1,57 @@
+<div class="shortcut-help-overlay" (click)="close()">
+  <div class="shortcut-help-modal" (click)="$event.stopPropagation()">
+
+    <div class="shortcut-help-header">
+      <h2>
+        <mat-icon>keyboard</mat-icon>
+        Phím tắt
+      </h2>
+      <button class="close-btn" (click)="close()" aria-label="Đóng">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div class="shortcut-help-body">
+
+      <!-- Navigation Shortcuts -->
+      <div class="shortcut-category">
+        <div class="category-title">Điều hướng</div>
+        <div class="shortcut-list">
+          <div class="shortcut-item" *ngFor="let shortcut of getNavigationShortcuts()">
+            <span class="shortcut-label">{{ shortcut.description }}</span>
+            <div class="shortcut-keys">
+              <span class="key">{{ shortcut.key }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Shortcuts -->
+      <div class="shortcut-category">
+        <div class="category-title">Thao tác</div>
+        <div class="shortcut-list">
+          <div class="shortcut-item" *ngFor="let shortcut of getActionShortcuts()">
+            <span class="shortcut-label">{{ shortcut.description }}</span>
+            <div class="shortcut-keys">
+              <span class="key">{{ shortcut.key }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- General Shortcuts -->
+      <div class="shortcut-category">
+        <div class="category-title">Tổng quát</div>
+        <div class="shortcut-list">
+          <div class="shortcut-item" *ngFor="let shortcut of getGeneralShortcuts()">
+            <span class="shortcut-label">{{ shortcut.description }}</span>
+            <div class="shortcut-keys">
+              <span class="key">{{ shortcut.key }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
